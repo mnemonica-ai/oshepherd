@@ -1,12 +1,28 @@
-import click
 import asyncio
+from importlib.metadata import version
+
+import click
+
 from oshepherd.common.lib import load_and_validate_env
 from oshepherd.api.config import ApiConfig
 from oshepherd.worker.config import WorkerConfig
 from oshepherd.common.logging_config import configure_logging
 
+_BANNER = r"""          _                _                  _
+ ___  ___| |_   ___  _ __ | |_   ___  _ _  __| |
+/ _ \(_-<| ' \ / -_)| '_ \| ' \ / -_)| '_|/ _` |
+\___//__/|_||_|\___|| .__/|_||_|\___||_|  \__,_|
+                    |_|"""
 
-@click.group()
+
+class _RootGroup(click.Group):
+    def format_help(self, ctx, formatter):
+        formatter.write(f"{_BANNER}\noshepherd version {version('oshepherd')}\n\n")
+        super().format_help(ctx, formatter)
+
+
+@click.group(cls=_RootGroup)
+@click.version_option(package_name="oshepherd", message="oshepherd version %(version)s")
 def main():
     pass
 
