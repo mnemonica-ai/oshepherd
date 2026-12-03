@@ -23,7 +23,7 @@ oshepherd route requests to your connected workers. Models and inference stay on
 your machines; prompts, jobs and results pass through Supabase.
 
 <p align="center">
-  <img src="assets/oshepherd_overview.svg" alt="Any Ollama client sends requests to oshepherd, which queues them in Supabase or Redis; your Ollama servers run the inference and stream the result back." width="860">
+  <img src="assets/oshepherd_overview.svg" alt="Any Ollama client sends requests to the oshepherd gateway: a Supabase Edge Function that queues jobs in Postgres, or a FastAPI server that queues them in Redis. Any available Ollama worker runs the job and stores the result in the broker, and the gateway returns it to the client." width="880">
 </p>
 
 **Choose a walkthrough:**
