@@ -22,6 +22,10 @@ broker**. Point the official Ollama Python client at one gateway and let
 oshepherd route requests to your connected workers. Models and inference stay on
 your machines; prompts, jobs and results pass through Supabase.
 
+<p align="center">
+  <img src="assets/oshepherd_overview.svg" alt="Any Ollama client sends requests to oshepherd, which queues them in Supabase or Redis; your Ollama servers run the inference and stream the result back." width="860">
+</p>
+
 **Choose a walkthrough:**
 
 | Example | Where Supabase runs | Needs | Guide |
