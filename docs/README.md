@@ -2,7 +2,7 @@
 
 Supabase is oshepherd's primary setup path. Redis/Celery/FastAPI remains supported
 with its existing CLI defaults. The Supabase candidate is published as
-`0.1.0rc2`; see [installation](install.md).
+`0.1.0rc3`; see [installation](install.md).
 
 ## Start and use an installation
 

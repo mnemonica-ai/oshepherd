@@ -16,7 +16,7 @@ examples use its operator state directory, `.oshepherd/cloud/first-run`. Keep
 result cleanup. Run operator commands below from that checkout in another terminal.
 
 On the second machine, install Ollama and the same oshepherd candidate as the
-operator. Use a matching checkout with Python 3.12 and uv, or follow [candidate installation](install.md#install-the-010rc2-candidate).
+operator. Use a matching checkout with Python 3.12 and uv, or follow [candidate installation](install.md#install-the-010rc3-candidate).
 For a checkout, run:
 
 ```sh
