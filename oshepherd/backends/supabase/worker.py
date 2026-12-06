@@ -371,6 +371,11 @@ class SupabaseWorker:
         except httpx.TransportError:
             return await self.fail(fields, "upstream_unavailable", True)
         except ollama.ResponseError as error:
+            if error.status_code == 404:
+                # The model left Ollama after the last inventory. Stop advertising
+                # it first, then requeue so a worker that has it runs the job.
+                await self.refresh_inventory()
+                return await self.fail(fields, "model_unavailable", True)
             return await self.fail(fields, "upstream_error", error.status_code >= 500)
         except (ValueError, KeyError, TypeError):
             return await self.fail(fields, "invalid_upstream_output", False)
@@ -397,17 +402,20 @@ class SupabaseWorker:
             try:
                 await asyncio.wait_for(stop.wait(), self.inventory_seconds)
             except TimeoutError:
-                # Do not overwrite a good inventory on a transient local outage.
-                try:
-                    await self.inventory()
-                except (
-                    TimeoutError,
-                    httpx.HTTPError,
-                    ollama.ResponseError,
-                    ValueError,
-                    KeyError,
-                ):
-                    logger.warning("Ollama inventory unavailable")
+                await self.refresh_inventory()
+
+    async def refresh_inventory(self):
+        # Do not overwrite a good inventory on a transient local outage.
+        try:
+            await self.inventory()
+        except (
+            TimeoutError,
+            httpx.HTTPError,
+            ollama.ResponseError,
+            ValueError,
+            KeyError,
+        ):
+            logger.warning("Ollama inventory unavailable")
 
     async def refresh_loop(self, stop):
         while not stop.is_set():
