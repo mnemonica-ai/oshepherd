@@ -8,8 +8,8 @@ outbound. No inbound Ollama port or tunnel is needed.
 For a fully local installation with Docker and Studio, use the separate
 [local walkthrough](supabase-walkthrough.md).
 
-This guide runs the `0.1.0rc1` candidate from this checkout. For an
-installed package, follow [candidate installation](install.md#install-the-010rc1-candidate).
+This guide runs the `0.1.0rc2` candidate from this checkout. For an
+installed package, follow [candidate installation](install.md#install-the-010rc2-candidate).
 Docker, the Supabase CLI and `psql` are not required for this cloud example.
 
 ## 1. Create an organization and access token

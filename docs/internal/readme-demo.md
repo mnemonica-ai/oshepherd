@@ -12,7 +12,7 @@ as the second worker. Open the chat app on B for the final shot.
   [Account → Access Tokens](https://supabase.com/dashboard/account/tokens),
   paste it at the hidden prompt, and revoke it after the take.
 - Install the same oshepherd candidate globally on A and B with
-  `uv tool install --python 3.12 'oshepherd[supabase]==0.1.0rc1'` and check
+  `uv tool install --python 3.12 'oshepherd[supabase]==0.1.0rc2'` and check
   `uv tool list` on each. Run the commands from the home directory so
   `.oshepherd/cloud/first-run` lands there. Start Ollama on
   both. Preload `llama3.2:3b` on A and a different chat model on B. Each

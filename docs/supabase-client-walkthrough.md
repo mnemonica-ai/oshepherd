@@ -14,7 +14,7 @@ running on the operator machine for inference and stored-result cleanup. These
 commands run from that checkout and use `.oshepherd/cloud/first-run`, the state
 directory created by that guide.
 
-Use the checkout or the [installed `0.1.0rc1` candidate](install.md#install-the-010rc1-candidate).
+Use the checkout or the [installed `0.1.0rc2` candidate](install.md#install-the-010rc2-candidate).
 Confirm the commands are available:
 
 ```sh
