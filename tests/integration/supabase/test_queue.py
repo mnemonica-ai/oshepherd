@@ -306,3 +306,30 @@ def test_inline_result_expiry_and_consumer_cancellation(local_connection):
             )
 
     asyncio.run(run())
+
+
+def test_release_routes_by_model_name_across_builds(local_connection, request):
+    request.getfixturevalue("production_schema")
+
+    async def run():
+        async with queue_harness(local_connection, schema="oshepherd_api") as h:
+            # The same tag can be a different build on macOS and Linux.
+            await h.models(h.workers[0], digest="a" * 64)
+            await h.models(h.workers[1], digest="b" * 64)
+            for worker in h.workers:
+                await h.admin.rpc(
+                    "submit_job", h.submission(stream=False, mode="async")
+                )
+                assert (await h.claim(worker))["jobs"]
+            shown = await h.admin.rpc(
+                "read_metadata", {**h.caller(), "operation": "show", "model": "test"}
+            )
+            assert shown["response"] == {"model_info": {"architecture": "fake"}}
+            tags = await h.admin.rpc(
+                "read_metadata", {**h.caller(), "operation": "tags", "model": None}
+            )
+            assert [model["name"] for model in tags["response"]["models"]] == [
+                "test:latest"
+            ]
+
+    asyncio.run(run())

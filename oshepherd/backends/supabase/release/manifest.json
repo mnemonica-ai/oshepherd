@@ -56,6 +56,12 @@
       "path": "migrations/20261011000500_oshepherd_storage_lock.sql",
       "sha256": "e32c7cf791d632a5a06e4818e104579617f395bf67764ecaf2605e9b282ae488",
       "content_sha256": "bb8017cb3c9d587e59058edaf7c0224511ace8bdba7db196a50fc233a1edfdc3"
+    },
+    {
+      "version": "20261206000100",
+      "path": "migrations/20261206000100_oshepherd_model_names.sql",
+      "sha256": "e647df58d61a0d39b9e7091a2b65943cdef83700d66c15f8d7377bd3058282a0",
+      "content_sha256": "bd1faa53d89a187457b95d9bf0b7997c82ec9132a623c50f8e18a8d3ebbd24be"
     }
   ],
   "migration_paths": [
@@ -64,7 +70,8 @@
       "20261011000200",
       "20261011000300",
       "20261011000400",
-      "20261011000500"
+      "20261011000500",
+      "20261206000100"
     ],
     [
       "20261010000100",
@@ -72,7 +79,8 @@
       "20261011000200",
       "20261011000300",
       "20261011000400",
-      "20261011000500"
+      "20261011000500",
+      "20261206000100"
     ]
   ],
   "artifacts": {
@@ -125,13 +133,13 @@
     "backends/supabase/gateway_storage.py": "d5a44f761109a393f4a222e81f7f4310e04664ba633e6d944ef57e6026259a91",
     "backends/supabase/installer.py": "e59ade75f213f280b8b2870c5945d3f71b6085a255339d0123eb2c9a6fa9bc74",
     "backends/supabase/installer_store.py": "359d0a04a867be04cc517224cd22b490f89dd2785d368c9d2e992a832bd3194d",
-    "backends/supabase/join_cli.py": "6bb356c95d0301844603f3b33ff16903de7732753d50a8338a3af98173a6fb3c",
+    "backends/supabase/join_cli.py": "1ba15076c1d0072b9eb52bf3f8d82844fdcab1abb3f2afae350271b3b0eed5ae",
     "backends/supabase/maintenance.py": "ab4de3c7b1439334574dc8acaf02f540fab804dd3793495941850888a4d5e251",
     "backends/supabase/management.py": "760cb6f4e4a77f1cb406dbb0dff57d9e9095fa215dfbb57e282cf41f8b4fad6c",
     "backends/supabase/management_database.py": "20da125e8da59dcbbd3c31e437365972295b411dad9d49520c616547c1ae07cd",
     "backends/supabase/named_clients.py": "da1e5a2defe1f3d8b5a19b7e62a6a88cea5bdc5fd0bd3445dca62616d2de6a8d",
     "backends/supabase/oauth.py": "582e1298433af521380cb11d34b4aff02eb171d8566fe98d877d617b0e24e120",
-    "backends/supabase/onboarding.py": "ff3b6d8a986e4645c00bdac9c1f078e5791c2292a9172cd67c2c49637fd4969f",
+    "backends/supabase/onboarding.py": "9749da5c99dee29cd4915e1f59d63d279ca4c92f9abc00c9d7e174f2462a243e",
     "backends/supabase/operator.py": "577bb9d1e5715df6d7d3ee265d5d5ae09df435cdb4f4191598185626b977f360",
     "backends/supabase/operator_cli.py": "abaab58936ea16ff5a947783755dee7242a58f901dbf496fe178ec9fbd02af49",
     "backends/supabase/private_files.py": "440d41a5fb69fdd80da324634d6b91342170b363e37ad60e391d5b3ec895db85",
@@ -140,14 +148,14 @@
     "backends/supabase/provisioning.py": "79543eeed29001b4016d81880b7803791276a83ca2d0e50f2c924dc39641e2c1",
     "backends/supabase/releases.py": "229ac18940e4230f33d27c1513b4f0d8b14152395496a8bdbaf034060f33d836",
     "backends/supabase/runtime_bundle.py": "49f286cd7eb7ede8c229451cc5765fcd32f3b18124377fd8e94f088b9b651504",
-    "backends/supabase/service.py": "fc68a7b1c05a2aca06051ba8bd2f1c852a454166d538da4969dae0104c409cf5",
+    "backends/supabase/service.py": "a92feed9b325833360e3dfd941beb961c37564a95516275e8c7981d1f3f066cc",
     "backends/supabase/service_cli.py": "fcc3168777b1a044582aeb38a6da392f23c4b6080c4814f2d44aafccaa1a5287",
     "backends/supabase/sessions.py": "2b99e8007120e14caa1e6871f0c5199fda47fe0cbdb5bf217b3dc3a81cbc5972",
-    "backends/supabase/share_cli.py": "db21e78f0c4901ef5df32060a6a5da9866704507a988102978f7bad03c8883d5",
+    "backends/supabase/share_cli.py": "fac30ac35ce77776fb254c0116cc9a591b3038ccc6387dcdd238feb2078b5bac",
     "backends/supabase/sharing.py": "d75baf087d1e72e57d211e2a1658afed841d5eed0421cf6d5d5e1b0774d0388c",
     "backends/supabase/startup.py": "4f79f287aec3fb2faad72c14c9848b981c19a30c1b3e9755de3536ba3fe5e8fc",
     "backends/supabase/storage.py": "4c7c47455691efafa584f477457a7184b4544dc28185411d1372bb06d63e91b5",
-    "backends/supabase/worker.py": "0dbea173d04d8b520c87418d3fbe04071e05c4d4625a62e45bab540aa81b7df4",
+    "backends/supabase/worker.py": "2f3be6c77fdcf7faf81a404c03e08809842ceef1e86b6db83e500699e6233a44",
     "backends/supabase/worker_logging.py": "8dcc0657bf9a4b646695d09a63d8fba96fbfd9d9e5e5b8e0243de5abbb64291e",
     "cli.py": "8b88509f56f0b80716c7c73f6f908cc96acffd62f67fe7cb5bb75f945a4295bb",
     "common/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",

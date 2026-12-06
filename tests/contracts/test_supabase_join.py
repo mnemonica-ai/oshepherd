@@ -147,23 +147,50 @@ def test_default_state_is_user_scoped(tmp_path, monkeypatch):
 @pytest.mark.anyio
 async def test_discovery_is_bounded_read_only_and_selects_installed_model():
     requests = []
+    capabilities = {
+        "embed:latest": ["embedding"],
+        "small:latest": ["completion"],
+        "large:latest": ["completion"],
+    }
 
     def response(request):
         requests.append((request.method, request.url.path))
+        if request.url.path == "/api/show":
+            name = json.loads(request.content)["model"]
+            return httpx.Response(200, json={"capabilities": capabilities[name]})
         return httpx.Response(
-            200, json={"models": [{"name": "first:latest"}, {"name": "second:latest"}]}
+            200,
+            json={
+                "models": [
+                    {"name": "large:latest", "size": 9},
+                    {"name": "embed:latest", "size": 1},
+                    {"name": "small:latest", "size": 2},
+                ]
+            },
         )
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(response)) as client:
+        # Join only needs a reachable inventory; it never selects a model.
         result = await discover_ollama("localhost:11434", client=client)
         assert result.url == "http://localhost:11434" and result.model is None
-        assert result.models == ("first:latest", "second:latest")
+        assert result.models == ("large:latest", "embed:latest", "small:latest")
+        assert requests == [("GET", "/api/tags")]
+        # Share's check uses the smallest model that can generate text.
+        result = await discover_ollama(completion=True, client=client)
+        assert result.model == "small:latest"
+        assert requests[1:] == [
+            ("GET", "/api/tags"),
+            ("POST", "/api/show"),
+            ("POST", "/api/show"),
+        ]
         assert (
-            await discover_ollama(model="second:latest", client=client)
-        ).model == "second:latest"
+            await discover_ollama(model="large:latest", completion=True, client=client)
+        ).model == "large:latest"
         with pytest.raises(OnboardingError, match="not installed"):
             await discover_ollama(model="missing", client=client)
-    assert requests == [("GET", "/api/tags")] * 3
+        capabilities["small:latest"] = capabilities["large:latest"] = ["embedding"]
+        with pytest.raises(OnboardingError, match="no text-generation model"):
+            await discover_ollama(completion=True, client=client)
 
 
 @pytest.mark.anyio
@@ -190,7 +217,7 @@ async def test_discovery_errors_do_not_expose_response(response):
 def fake_lifecycle(monkeypatch):
     calls = []
 
-    async def discovery(url, model):
+    async def discovery(url, model=None):
         from oshepherd.backends.supabase.onboarding import OllamaDiscovery
 
         calls.append("discover")
@@ -217,7 +244,7 @@ async def test_first_join_persists_restricted_state_and_restart_reuses_session(
 ):
     config = await join_module.prepare_join(tmp_path, invitation=invitation())
     original = config.WORKER_SESSION_FILE.read_bytes()
-    await join_module.prepare_join(tmp_path, model="model:latest")
+    await join_module.prepare_join(tmp_path)
     assert fake_lifecycle == ["discover", "login", "discover"]
     assert config.WORKER_SESSION_FILE.read_bytes() == original
     state = (tmp_path / "join.json").read_text()
@@ -380,15 +407,22 @@ async def test_premature_worker_exit_is_not_success(monkeypatch):
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize(
-    "changes", [{"ollama_url": "http://127.0.0.1:9999"}, {"model": "changed"}]
-)
-async def test_restart_rejects_changed_local_config(tmp_path, fake_lifecycle, changes):
+async def test_restart_rejects_changed_ollama_url(tmp_path, fake_lifecycle):
     await join_module.prepare_join(tmp_path, invitation=invitation())
     fake_lifecycle.clear()
     with pytest.raises(OnboardingError, match="differs"):
-        await join_module.prepare_join(tmp_path, **changes)
+        await join_module.prepare_join(tmp_path, ollama_url="http://127.0.0.1:9999")
     assert not fake_lifecycle
+
+
+@pytest.mark.anyio
+async def test_restart_ignores_legacy_saved_model(tmp_path, fake_lifecycle):
+    await join_module.prepare_join(tmp_path, invitation=invitation())
+    assert read_private_json(tmp_path / "join.json")["model"] is None
+    state = read_private_json(tmp_path / "join.json")
+    state["model"] = "removed-from-ollama:latest"
+    write_private_json(tmp_path / "join.json", state)
+    await join_module.prepare_join(tmp_path)
 
 
 @pytest.mark.anyio

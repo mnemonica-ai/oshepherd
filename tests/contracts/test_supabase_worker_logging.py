@@ -288,3 +288,26 @@ def test_startup_enables_logging_for_all_worker_entrypoints(
     asyncio.run(startup.start_worker(config))
     assert "worker runtime event" in capsys.readouterr().out
     assert "worker runtime event" in (tmp_path / "local.worker-session.log").read_text()
+
+
+def test_missing_model_refreshes_inventory_then_requeues(job):
+    instance = worker(
+        SimpleNamespace(
+            complete=AsyncMock(side_effect=ollama.ResponseError("not found", 404))
+        )
+    )
+    calls = []
+
+    async def inventory():
+        calls.append("inventory")
+
+    instance.inventory = inventory
+    instance.rpc.rpc.side_effect = (
+        lambda name, request: calls.append(
+            (name, request.get("error", {}).get("code"), request.get("retryable"))
+        )
+        or {}
+    )
+    asyncio.run(instance.execute(*job))
+    # This worker stops advertising the model before the job is requeued.
+    assert calls == ["inventory", ("fail_attempt", "model_unavailable", True)]

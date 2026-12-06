@@ -40,8 +40,8 @@ the [client onboarding walkthrough](docs/supabase-client-walkthrough.md)
 to give a script its own credentials, or the [operations guide](docs/setup-supabase.md)
 to run in the background, restart or disable an installation.
 
-Supabase support is experimental and published as the `0.1.0rc1` release
-candidate: `uv tool install --python 3.12 'oshepherd[supabase]==0.1.0rc1'`. See the
+Supabase support is experimental and published as the `0.1.0rc2` release
+candidate: `uv tool install --python 3.12 'oshepherd[supabase]==0.1.0rc2'`. See the
 [documentation index](docs/README.md) for installation, operations, database
 references and development guides, and the [progress ledger](docs/plans/supabase/progress.md)
 for validation status.

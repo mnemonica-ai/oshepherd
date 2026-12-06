@@ -264,8 +264,6 @@ def run(args):
             str(joined_dir),
             "--ollama-url",
             f"http://127.0.0.1:{SECOND_OLLAMA_PORT}",
-            "--model",
-            args.model,
         ]
         joined = start(
             "join",

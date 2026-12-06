@@ -16,7 +16,7 @@ examples use its operator state directory, `.oshepherd/cloud/first-run`. Keep
 result cleanup. Run operator commands below from that checkout in another terminal.
 
 On the second machine, install Ollama and the same oshepherd candidate as the
-operator. Use a matching checkout with Python 3.12 and uv, or follow [candidate installation](install.md#install-the-010rc1-candidate).
+operator. Use a matching checkout with Python 3.12 and uv, or follow [candidate installation](install.md#install-the-010rc2-candidate).
 For a checkout, run:
 
 ```sh
@@ -69,15 +69,22 @@ chmod 600 ~/second-worker.invitation.json
 uv run --locked oshepherd join \
   --invitation-file ~/second-worker.invitation.json \
   --state-dir ~/.local/state/oshepherd/second-worker \
-  --ollama-url http://127.0.0.1:11434 \
-  --model llama3.2:3b
+  --ollama-url http://127.0.0.1:11434
 ```
 
 With a globally installed candidate, replace `uv run --locked oshepherd` with
 `oshepherd`. Keep this process running. Wait for **Worker connected**; the
 command saves its session privately in the selected state directory.
-`--model` selects a model during discovery; the worker advertises all compatible
-installed models, not just that one.
+The worker shares every model installed in its Ollama server; add or remove
+models with `ollama pull` and `ollama rm`. Requests are routed by model name, so
+a name installed on several workers can be served by any of them, even when
+the builds differ (for example, `ollama list` shows different IDs on macOS and
+Linux). Answers can then differ slightly depending on which worker runs a job.
+
+Model changes reach the network within about 30 seconds. After `ollama rm`, the
+model drops out of `/api/tags`, and if no other worker has it, new requests fail
+with `model_unavailable`. A job that a worker claimed just before noticing the
+removal is put back in the queue for a worker that still has the model.
 
 Do not copy another worker's saved state onto this machine. Each worker needs its
 own invitation and session. After successful enrollment, delete the transferred
@@ -92,11 +99,13 @@ For local Docker, use Studio as described in the local walkthrough.
 Run the Python request from [cloud walkthrough step 4](supabase-cloud-walkthrough.md#4-send-requests-through-the-hosted-gateway),
 or use the [client walkthrough](supabase-client-walkthrough.md#4-send-a-request).
 Registration alone does not prove inference works. If both workers advertise
-the requested model, a successful response can come from either worker.
+the requested model, a successful response can come from either worker:
+workers pull the oldest waiting job for a model they have whenever they have a
+free slot, so a busy or slower worker naturally takes fewer jobs.
 
 To test the second worker specifically, download a compatible model that no
-other worker has, restart `join` so its inventory refreshes, and request that
-exact model name in the Python example. Keep `share` running on the operator
+other worker has, wait up to 30 seconds for the worker to report it, and
+request that exact model name in the Python example. Keep `share` running on the operator
 machine for cleanup. A completed response for that unique model verifies the
 new worker's inference path.
 
@@ -199,8 +208,7 @@ OLLAMA_HOST=127.0.0.1:11435 ollama pull llama3.2:3b
 uv run --locked oshepherd join \
   --invitation-file .oshepherd/local/second-local-worker.invitation.json \
   --state-dir .oshepherd/local/second-local-worker \
-  --ollama-url http://127.0.0.1:11435 \
-  --model llama3.2:3b
+  --ollama-url http://127.0.0.1:11435
 ```
 
 Verify as above. Restart with only

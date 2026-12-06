@@ -106,7 +106,7 @@ oshepherd supabase install --connection-file /private/operator/connection.json \
 # From the chosen local Supabase project directory, in a separate terminal:
 supabase functions serve ollama --env-file /private/operator/edge.env --no-verify-jwt
 oshepherd share --connection-file /private/operator/connection.json \
-  --state-dir /private/operator --model llama3.2:3b
+  --state-dir /private/operator
 ```
 
 `--create-owner` replaces manual Auth UUID entry and resumes its journaled owner

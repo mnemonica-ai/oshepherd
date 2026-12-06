@@ -327,10 +327,14 @@ def test_join_runner_uses_existing_session_and_reports_readiness(
 
     owned = module.UserService(home=tmp_path / "home", system="Linux")
     owned.install("join", joined)
+    # Receipts from 0.1.0rc1 pinned a model; they must keep resuming.
+    receipt = read_private_json(owned.receipt)
+    receipt["target"]["model"] = "model:latest"
+    write_private_json(owned.receipt, receipt)
     called = []
 
-    async def prepare(directory, *, model):
-        called.append((directory, model))
+    async def prepare(directory):
+        called.append(directory)
         return "restricted-config"
 
     async def run(config, *, on_ready):
@@ -341,7 +345,7 @@ def test_join_runner_uses_existing_session_and_reports_readiness(
     monkeypatch.setattr(join_cli, "prepare_join", prepare)
     monkeypatch.setattr(join_cli, "run_join", run)
     asyncio.run(module.resume_service(owned.receipt))
-    assert called == [(joined, "model:latest")]
+    assert called == [joined]
     assert read_private_json(owned.status_file)["phase"] == "stopped"
 
 

@@ -5,7 +5,7 @@ For a complete first-run example, follow the
 covers hosted setup, additional workers, services and disablement. For Docker
 containers on your machine, use the [local walkthrough](supabase-walkthrough.md).
 
-> **Experimental.** This needs the `0.1.0rc1` release candidate.
+> **Experimental.** This needs the `0.1.0rc2` release candidate.
 > Closing a streaming client does not yet reliably cancel the inference behind it,
 > so a cancelled request can keep a worker busy until it finishes.
 
@@ -23,8 +23,8 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
 ## What you need
 
 - macOS or Linux.
-- oshepherd `0.1.0rc1` installed with `[supabase]`. See
-  [Install the 0.1.0rc1 candidate](install.md#install-the-010rc1-candidate).
+- oshepherd `0.1.0rc2` installed with `[supabase]`. See
+  [Install the 0.1.0rc2 candidate](install.md#install-the-010rc2-candidate).
 - [Ollama](https://ollama.com/download) running, with at least one model pulled.
   oshepherd never downloads models.
 - A [Supabase](https://supabase.com) account on the Free plan, and a personal access
@@ -44,7 +44,7 @@ from this checkout, use a separate state directory:
 
 ```sh
 uv run --locked oshepherd share \
-  --state-dir "$PWD/.oshepherd/cloud/first-run" --model llama3.2:3b
+  --state-dir "$PWD/.oshepherd/cloud/first-run"
 ```
 
 Run this from the repository root. Choose a new dedicated test project in the
@@ -61,8 +61,9 @@ oshepherd share
 
 The command walks you through setup:
 
-1. **Pick a model** from the ones Ollama already has. It is used for the first
-   test request only; the worker serves all of your installed models.
+1. **Find your models.** The worker shares every model Ollama already has. The
+   first test request uses the smallest one that can generate text; pass
+   `--model <name>` to test with another. Nothing is downloaded.
 2. **Paste your Supabase access token** at the hidden prompt.
 3. **Choose a project.** Select an existing one, or create one in an existing or
    new organization. To create one, give it a name and pick a region. Review the
@@ -145,7 +146,7 @@ oshepherd service uninstall
 The example uses the default operator directory. If you followed the cloud
 walkthrough, use your installation's `.oshepherd/cloud/first-run` directory instead
 (prefer its absolute path for a service). Services require an installed package,
-not a checkout; follow [installation](install.md#install-the-010rc1-candidate).
+not a checkout; follow [installation](install.md#install-the-010rc2-candidate).
 
 On a joined machine, use `--kind join --state-dir ~/.local/state/oshepherd/worker`.
 For more than one service on a machine, give each a `--name`.
@@ -172,7 +173,7 @@ If you already have a prepared operator connection file, skip the wizard:
 
 ```sh
 oshepherd share --connection-file /private/path/connection.json \
-  --state-dir /private/path/operator --model llama3.2:3b
+  --state-dir /private/path/operator
 ```
 
 A first run with a prepared connection also needs `--owner-subject`, the Supabase

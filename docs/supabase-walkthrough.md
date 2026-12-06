@@ -12,8 +12,8 @@ container-image and model downloads need internet access.
 For a hosted installation, use the separate
 [Supabase Cloud walkthrough](supabase-cloud-walkthrough.md).
 
-This guide uses the `0.1.0rc1` candidate. The checkout is enough
-for local testing. See [candidate installation](install.md#install-the-010rc1-candidate)
+This guide uses the `0.1.0rc2` candidate. The checkout is enough
+for local testing. See [candidate installation](install.md#install-the-010rc2-candidate)
 to install it from PyPI.
 
 ## 1. Prepare the checkout and models
@@ -120,7 +120,7 @@ In another terminal, from the repository root:
 ```sh
 uv run --locked oshepherd share \
   --connection-file "$PWD/.oshepherd/local/end-user/operator/connection.json" \
-  --state-dir "$PWD/.oshepherd/local/end-user/operator" --model llama3.2:3b
+  --state-dir "$PWD/.oshepherd/local/end-user/operator"
 ```
 
 Wait for **Inference verified** and keep `share` running while you send requests.

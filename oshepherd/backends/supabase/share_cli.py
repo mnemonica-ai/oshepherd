@@ -134,7 +134,9 @@ def configured_selection(directory):
 )
 @click.option("--ollama-url", default="http://127.0.0.1:11434", show_default=True)
 @click.option(
-    "--model", help="Installed model used for the first inference check; no downloads."
+    "--model",
+    help="Installed model for the startup inference check (default: smallest). "
+    "All installed models are shared either way.",
 )
 @click.option("--worker-name", default="local", show_default=True)
 @click.option("--capacity", type=click.IntRange(1, 64), default=1, show_default=True)
@@ -176,13 +178,7 @@ def share(
     from .sharing import gateway_url, run_share
 
     async def execute():
-        discovery = await discover_ollama(ollama_url, model=model)
-        selected_model = discovery.model
-        if selected_model is None:
-            selected_model = click.prompt(
-                "Installed model for the inference check",
-                type=click.Choice(list(discovery.models)),
-            )
+        discovery = await discover_ollama(ollama_url, model=model, completion=True)
         selected_owner, selected_provider = owner_subject, provider_file
         sql_provider = database_provider_file
         if connection_file is None:
@@ -255,7 +251,7 @@ def share(
             )
             result = await run_share(
                 operator,
-                model=selected_model,
+                model=discovery.model,
                 ollama_url=discovery.url,
                 owner_subject=selected_owner,
                 worker_name=worker_name,

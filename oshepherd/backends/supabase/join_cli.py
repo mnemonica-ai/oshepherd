@@ -31,7 +31,7 @@ class JoinState(BaseModel):
     schema_name: str = Field(alias="schema")
     capacity: int
     ollama_url: str
-    model: str
+    model: str | None = None  # Legacy; workers share every installed model.
     attempted_token_digest: str | None = None
     accepted_invitation_digest: str | None = None
     session_user_id: str | None = None
@@ -63,9 +63,7 @@ def _same_installation(state, invitation):
     )
 
 
-async def prepare_join(
-    directory, *, invitation=None, ollama_url=None, model=None, select_model=None
-):
+async def prepare_join(directory, *, invitation=None, ollama_url=None):
     """Validate discovery and durable identity before any one-time Auth exchange."""
     directory = Path(directory)
     state_file = directory / "join.json"
@@ -85,10 +83,6 @@ async def prepare_join(
         if ollama_url and ollama_url.rstrip("/") != state.ollama_url:
             raise OnboardingError(
                 "Ollama URL differs from saved configuration; use a separate --state-dir"
-            )
-        if model and model != state.model:
-            raise OnboardingError(
-                "Model differs from saved configuration; use a separate --state-dir"
             )
     elif invitation is None:
         raise OnboardingError("A worker invitation is required for the first join")
@@ -123,21 +117,10 @@ async def prepare_join(
             raise OnboardingError(
                 "A worker session already exists; restart without an invitation or use a separate --state-dir"
             )
+    # Only checks that Ollama is reachable with at least one installed model.
     discovery = await discover_ollama(
-        url=state.ollama_url if state else ollama_url or "http://127.0.0.1:11434",
-        model=state.model if state else model,
+        url=state.ollama_url if state else ollama_url or "http://127.0.0.1:11434"
     )
-    selected = discovery.model
-    if selected is None:
-        if select_model is None:
-            raise OnboardingError(
-                "Multiple Ollama models are installed; select one with --model"
-            )
-        selected = select_model(discovery.models)
-        if selected not in discovery.models:
-            raise OnboardingError(
-                "Selected model is not installed on this Ollama server"
-            )
     if state is None:
         state = JoinState(
             supabase_url=invitation.supabase_url,
@@ -145,7 +128,6 @@ async def prepare_join(
             schema=invitation.schema_name,
             capacity=invitation.capacity,
             ollama_url=discovery.url,
-            model=selected,
         )
     config = state.worker_config(directory)
     if not session_file.exists():
@@ -223,15 +205,6 @@ async def run_join(config, *, readiness_seconds=60, on_ready=lambda: None):
             loop.remove_signal_handler(signum)
 
 
-def _choose_model(models):
-    # Numeric choice avoids echoing server-controlled model names into a prompt.
-    click.echo("Installed Ollama models:")
-    for index, name in enumerate(models, 1):
-        click.echo(f"  {index}. {name}")
-    choice = click.prompt("Select model", type=click.IntRange(1, len(models)))
-    return models[choice - 1]
-
-
 @click.command("join")
 @click.option(
     "--invitation-file",
@@ -247,12 +220,11 @@ def _choose_model(models):
     "--ollama-url",
     help="Running Ollama server origin; defaults to http://127.0.0.1:11434 on first join.",
 )
-@click.option(
-    "--model",
-    help="Installed model to select during discovery; does not restrict the worker's model inventory.",
-)
-def join(invitation_file, state_dir, ollama_url, model):
-    """Join an existing installation or restart its saved foreground worker."""
+def join(invitation_file, state_dir, ollama_url):
+    """Join an existing installation or restart its saved foreground worker.
+
+    The worker shares every model installed in its Ollama server.
+    """
     try:
         directory = state_dir or default_state_dir()
         with installation_lock(directory) as directory:
@@ -268,8 +240,6 @@ def join(invitation_file, state_dir, ollama_url, model):
                     directory,
                     invitation=invitation,
                     ollama_url=ollama_url,
-                    model=model,
-                    select_model=_choose_model,
                 )
             )
             click.echo(
