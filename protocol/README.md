@@ -12,6 +12,12 @@ alias for `input`, with existing `input` taking precedence. The normalized queue
 schema and worker payload remain unchanged. The former HTTP 500 is a fixed
 compatibility defect, not an expected failure.
 
+December 6, 2026 compatibility amendment: worker results and stream records no
+longer carry the null fields the SDK models add (`thinking`, `done_reason`,
+`logprobs`, ...). Ollama omits unset fields, and strict clients such as
+`ollama-ai-provider-v2` (Cherry Studio, Vercel AI SDK) reject `null` there and
+drop every chunk. `worker.json` and `*.legacy.ndjson` record the omission.
+
 Supabase's RPC, enrollment and async contracts are defined separately in
 [`supabase/v1`](supabase/v1/README.md). Both sets of fixtures are implemented and
 tested. `v1` here identifies the legacy fixture format, not a deployed Supabase
@@ -30,7 +36,7 @@ Run the characterization checks with:
 | `v1/fixtures/routes.json` | C01–C09 HTTP requests, normalized Celery envelopes, worker results, HTTP bodies, errors, content types and metadata inputs |
 | `v1/schemas/*.request.schema.json` | Draft 2020-12 structural schemas exported from the five existing request payload models |
 | `v1/fixtures/upstream.json` | Exact deterministic raw Ollama responses, before SDK processing |
-| `v1/fixtures/worker.json` | SDK-processed worker response snapshots, including added null fields |
+| `v1/fixtures/worker.json` | SDK-processed worker response snapshots, with null fields omitted |
 | `v1/fixtures/*.upstream.ndjson` | Raw upstream stream bytes, including Unicode and a genuine final `done` record |
 | `v1/fixtures/*.legacy.ndjson` | Exact serialized worker records forwarded by the current Redis gateway |
 
@@ -45,7 +51,7 @@ do not establish full Pydantic coercion parity.
 Missing, null and empty values have separate cases. All defaults are written
 explicitly in the normalized envelopes. JSON object key order is irrelevant to
 JSON comparisons. NDJSON equality is byte-for-byte, including JSON whitespace,
-escaped Unicode, null SDK fields and the trailing newline; transport chunk
+escaped Unicode, omitted null SDK fields and the trailing newline; transport chunk
 boundaries may differ. Upstream duration fields remain Ollama's nanoseconds.
 The fixed upstream timestamp is a UTC string; registry heartbeat fixtures use
 the baseline's ISO 8601 offset encoding. These observations do not choose future
