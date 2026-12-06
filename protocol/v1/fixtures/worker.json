@@ -11,15 +11,10 @@
     "eval_count": 3,
     "eval_duration": 900000,
     "response": "Sí, 雪 🐑",
-    "thinking": null,
     "context": [
       1,
       2
-    ],
-    "logprobs": null,
-    "image": null,
-    "completed": null,
-    "total": null
+    ]
   },
   "chat": {
     "model": "fixture:latest",
@@ -34,13 +29,8 @@
     "eval_duration": 900000,
     "message": {
       "role": "assistant",
-      "content": "Sí, 雪 🐑",
-      "thinking": null,
-      "images": null,
-      "tool_name": null,
-      "tool_calls": null
-    },
-    "logprobs": null
+      "content": "Sí, 雪 🐑"
+    }
   },
   "embeddings": {
     "embedding": [

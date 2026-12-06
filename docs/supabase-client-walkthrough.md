@@ -116,6 +116,15 @@ Success means the model is listed and a generated response completes through the
 gateway. The script never connects directly to the worker's Ollama port. Use the
 same URL and Authorization header with `AsyncClient` or in your existing script.
 
+For an interactive check, [examples/supabase_chat.py](../examples/supabase_chat.py)
+is a minimal terminal chat using the same client. It asks for the export's
+`gateway_url` and `application_key` (hidden), lists the models, and streams
+answers until you type `/bye`:
+
+```sh
+~/.venvs/oshepherd-client/bin/python supabase_chat.py
+```
+
 If the gateway is unreachable, check its URL and the consuming machine's network
 access. If authentication is rejected, verify that you transferred the intended
 export and its key has not been revoked. If no worker serves the requested model,

@@ -120,12 +120,19 @@ class OllamaExecutor:
             raise ValueError("invalid_upstream_response")
         if record.get("error"):
             raise ollama.ResponseError(str(record["error"]))
+        # Ollama omits unset fields; strict clients reject null for them.
         if operation == "generate":
-            return ollama.GenerateResponse(**record).model_dump(mode="json")
+            return ollama.GenerateResponse(**record).model_dump(
+                mode="json", exclude_none=True
+            )
         if operation == "chat":
-            return ollama.ChatResponse(**record).model_dump(mode="json")
+            return ollama.ChatResponse(**record).model_dump(
+                mode="json", exclude_none=True
+            )
         if operation == "embeddings":
-            return ollama.EmbeddingsResponse(**record).model_dump(mode="json")
+            return ollama.EmbeddingsResponse(**record).model_dump(
+                mode="json", exclude_none=True
+            )
         return record
 
     async def read_body(self, response, limit):
