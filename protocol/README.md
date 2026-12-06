@@ -74,8 +74,9 @@ and result exceptions are caught by System One but escape the other inference
 routes. Legacy streaming errors include `done: true`; this is an error record,
 not a successful upstream terminal marker.
 
-The SDK adds null fields to generate/chat response objects. Consequently raw
-Ollama JSON/NDJSON is not identical to the bytes delivered by Oshepherd. The
+Records pass through the SDK models, which add unset fields as null; the worker
+omits them again (see the December 6 amendment). Raw Ollama JSON/NDJSON is still
+not byte-identical to what Oshepherd delivers (key order, JSON spacing). The
 worker tests run the actual SDK against the fake upstream to verify this
 boundary, including embeddings' `input` to legacy `prompt` translation.
 
