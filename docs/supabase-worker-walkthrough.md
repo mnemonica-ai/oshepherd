@@ -81,6 +81,11 @@ a name installed on several workers can be served by any of them, even when
 the builds differ (for example, `ollama list` shows different IDs on macOS and
 Linux). Answers can then differ slightly depending on which worker runs a job.
 
+Model changes reach the network within about 30 seconds. After `ollama rm`, the
+model drops out of `/api/tags`, and if no other worker has it, new requests fail
+with `model_unavailable`. A job that a worker claimed just before noticing the
+removal is put back in the queue for a worker that still has the model.
+
 Do not copy another worker's saved state onto this machine. Each worker needs its
 own invitation and session. After successful enrollment, delete the transferred
 invitation copies; retain the worker state for restarts.
@@ -94,11 +99,13 @@ For local Docker, use Studio as described in the local walkthrough.
 Run the Python request from [cloud walkthrough step 4](supabase-cloud-walkthrough.md#4-send-requests-through-the-hosted-gateway),
 or use the [client walkthrough](supabase-client-walkthrough.md#4-send-a-request).
 Registration alone does not prove inference works. If both workers advertise
-the requested model, a successful response can come from either worker.
+the requested model, a successful response can come from either worker:
+workers pull the oldest waiting job for a model they have whenever they have a
+free slot, so a busy or slower worker naturally takes fewer jobs.
 
 To test the second worker specifically, download a compatible model that no
-other worker has, restart `join` so its inventory refreshes, and request that
-exact model name in the Python example. Keep `share` running on the operator
+other worker has, wait up to 30 seconds for the worker to report it, and
+request that exact model name in the Python example. Keep `share` running on the operator
 machine for cleanup. A completed response for that unique model verifies the
 new worker's inference path.
 

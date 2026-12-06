@@ -225,8 +225,10 @@ Background services require an installed candidate wheel, not an editable checko
   the failing stage and redacted error; do not share tokens or private JSON files.
 - **Unauthorized request:** use the application key from this installation's
   `client.json`, not the personal access token or a Supabase project key.
-- **No eligible worker/model:** keep Ollama and `share` running and verify the
-  model directly before retrying through the gateway.
+- **No eligible worker/model (`model_unavailable`):** no connected worker has
+  that model name. Keep Ollama and `share` or `join` running, check `ollama
+  list`, and allow up to 30 seconds after `ollama pull` for the worker to report
+  it.
 - **Slow requests:** the synchronous budget is 135 seconds, including queueing
   and model loading. Increasing the client timeout does not extend it.
 - **Large results:** Edge request/response bodies are capped at 1 MiB. The

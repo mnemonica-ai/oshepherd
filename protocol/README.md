@@ -54,7 +54,8 @@ RPC duration/timestamp encodings or request hashing rules.
 `workers` are Redis hash inputs, not a new metadata API. The clock is fixed in
 tests; real registry filtering, name deduplication, running-model concatenation
 and show wrapping are exercised. Conflicting live digests currently use the
-last scanned tag; Supabase must follow the plan's explicit alias/digest policy.
+last scanned tag. Supabase routes by model name; see
+[its model routing rules](supabase/v1/README.md#model-routing).
 
 ## Legacy behavior and Supabase differences
 

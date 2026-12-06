@@ -198,7 +198,7 @@ Keep storage tables in a private `oshepherd` schema. Expose a minimal RPC-only `
 
 Index queued jobs by `(cluster_id, model identity, available_at, created_at, id)` with a queued-state predicate; index running leases, consumer expiry, result expiry, and chunk cursor. Add nonnegative counters, legal state checks, unique memberships, FKs, and per-record byte constraints. Use server timestamps; do not trust worker clocks. Test query plans with mixed-model queues and large completed-job history. `SKIP LOCKED` is suitable for queue consumers, not strict global FIFO. [PostgreSQL locking](https://www.postgresql.org/docs/current/sql-select.html)
 
-A live alias resolves to a digest/capability at submission; claiming must match it. Normalize aliases such as an omitted `:latest`; reject ambiguous same-name/different-digest registrations with a clear error until the operator selects the cluster's advertised variant. Do not choose one for `/api/show` and execute another. Availability and capacity are distinct; no eligible model, busy workers, and unavailable infrastructure are different internal errors, mapped through endpoint compatibility policy.
+Route by normalized name and capability; normalize aliases such as an omitted `:latest`. The same tag can be a different build per platform (for example macOS and Linux), so a digest is recorded but never restricts claiming, and `/api/show` returns the first matching worker's metadata. This replaced an earlier rule that rejected same-name/different-digest registrations, which made mixed-platform clusters unusable. Availability and capacity are distinct; no eligible model, busy workers, and unavailable infrastructure are different internal errors, mapped through endpoint compatibility policy.
 
 ### RPC contracts
 

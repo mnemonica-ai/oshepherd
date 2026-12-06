@@ -38,13 +38,32 @@ followed by close; it is never a successful terminal record.
 Stable categories include `invalid_request`, `unsupported_protocol`,
 `unauthorized`, `forbidden`, `not_found`, `worker_revoked`, `stale_session`,
 `stale_attempt`, `lease_expired`, `execution_expired`, `consumer_expired`,
-`admission_limited`, `model_not_available`, `ambiguous_model`,
+`admission_limited`, `model_unavailable`, `model_not_found`,
 `idempotency_conflict`, `consumer_conflict`, `sequence_conflict`,
 `output_too_large`, `result_too_large`, `result_expired`, `upstream_error`,
 `incomplete_upstream_output`, `cancelled`, `backend_unavailable` and
 `protocol_mismatch`. Error details/logs must not contain application keys,
 Auth tokens or prompts. A retryable admission/rate error uses HTTP 429 with
 a finite Retry-After; caller retry must reuse its idempotency key.
+
+## Model routing
+
+Workers report their full model inventory every 30 seconds; each report
+replaces the worker's previous one. Only models observed in the last 60 seconds
+on workers with a heartbeat in the last 60 seconds are routable. Names are
+normalized (`name` becomes `name:latest`) and jobs are routed by name and
+operation only: a worker claims a queued job when its inventory contains that
+name with the requested operation. Builds may differ between workers (the same
+tag can resolve to different digests per platform); the recorded digest is
+informational and never restricts claiming. `/api/tags` lists each name once and
+`/api/show` returns the first matching worker's metadata.
+
+Submission fails with 503 `model_unavailable` when no live worker has the name.
+`/api/show` returns 404 `model_not_found`. If Ollama answers 404 for a claimed
+job because the model was removed after the last inventory, the worker reports
+its inventory again first, then fails the attempt as retryable with
+`model_unavailable`. The normal retry rules below requeue it for a worker that
+still has the model, or fail it once they are exhausted.
 
 ## Retry identity
 
