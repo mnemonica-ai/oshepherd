@@ -105,13 +105,31 @@ clean wheel/source archives against the manifest and test installed commands
 outside the checkout. Publication remains deferred; local wheel testing is
 sufficient for this milestone.
 
+## 5. Reuse the Supabase CLI login for setup
+
+Let `share` use the Supabase CLI's login, so operators run `supabase login`
+instead of creating and pasting a personal access token. Resolve the setup
+token in this order and print which source was used, never the token:
+
+1. `SUPABASE_ACCESS_TOKEN`, the variable the Supabase CLI also reads.
+2. `~/.supabase/access-token`, written by `supabase login` where no OS keyring
+   is available (typical for headless Linux). On macOS the CLI keeps the token
+   in the Keychain, so this source is absent there.
+3. The hidden prompt, as today.
+
+Keep the current validation, the expired-token reauthorization prompt and the
+saved `edge-provider.json` for resume. Document that the saved copy outlives
+`supabase logout`, and that revoking the CLI token also breaks resume.
+Acceptance covers each source, a malformed or revoked token falling through to
+the prompt, and no token in output or logs.
+
 ## Later: optional browser onboarding and distribution
 
 Add browser-based authentication to the CLI sharing journey so interactive users
 can authorize their Supabase account without manually creating and copying a
 token. Evaluate a supported Supabase login integration or an OAuth flow before
-choosing the implementation; do not assume CLI credentials are automatically
-available to oshepherd. Retain manual tokens for headless use. Acceptance should
+choosing the implementation; step 5 covers reusing an existing Supabase CLI
+login, which is not available on every platform. Retain manual tokens for headless use. Acceptance should
 cover successful consent, denial/cancellation, interrupted login, credential
 expiry/revocation and private credential storage while preserving explicit
 project selection and resumable setup.

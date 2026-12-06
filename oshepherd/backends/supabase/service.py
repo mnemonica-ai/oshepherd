@@ -71,6 +71,11 @@ def record_readiness(kind, directory, *, model=None):
     )
 
 
+def saved_target(data):
+    # Receipts from 0.1.0rc1 pinned a model; workers now share every installed model.
+    return {key: value for key, value in data["target"].items() if key != "model"}
+
+
 def validate_target(kind, directory, connection_file=None):
     directory = Path(directory).absolute()
     marker = read_private_json(directory / (kind + "-ready.json"))
@@ -93,7 +98,6 @@ def validate_target(kind, directory, connection_file=None):
             "kind": kind,
             "state_dir": str(directory),
             "binding": marker["binding"],
-            "model": state.model,
             "connection_file": None,
         }
     if kind != "share":
@@ -131,7 +135,6 @@ def validate_target(kind, directory, connection_file=None):
         "kind": kind,
         "state_dir": str(directory),
         "binding": marker["binding"],
-        "model": marker["model"],
         "connection_file": str(path),
     }
 
@@ -513,14 +516,11 @@ class UserService:
             data = self.owned()
             if data["stage"] == "removing" or not self.unit.exists():
                 raise ServiceError("service_removal_pending_rerun_uninstall")
-            if (
-                validate_target(
-                    data["target"]["kind"],
-                    data["target"]["state_dir"],
-                    data["target"]["connection_file"],
-                )
-                != data["target"]
-            ):
+            if validate_target(
+                data["target"]["kind"],
+                data["target"]["state_dir"],
+                data["target"]["connection_file"],
+            ) != saved_target(data):
                 raise ServiceError("service_target_changed")
             if validate_python(data["runtime"]["python"]) != data["runtime"]:
                 raise ServiceError("service_runtime_changed_reinstall_required")
@@ -606,7 +606,7 @@ async def resume_service(receipt):
     data = read_private_json(receipt)
     if validate_python(data["runtime"]["python"]) != data["runtime"]:
         raise ServiceError("service_runtime_changed_reinstall_required")
-    target = data["target"]
+    target = saved_target(data)
     directory = Path(target["state_dir"])
     if validate_target(target["kind"], directory, target["connection_file"]) != target:
         raise ServiceError("service_target_changed")
@@ -624,20 +624,22 @@ async def resume_service(receipt):
             from .operator import installation_lock
 
             with installation_lock(directory):
-                config = await prepare_join(directory, model=target["model"])
+                config = await prepare_join(directory)
                 await run_join(config, on_ready=lambda: progress("worker_connected"))
         else:
+            from .onboarding import discover_ollama
             from .operator import Operator, OperatorConfig
             from .sharing import run_share
 
             selection = read_private_json(directory / "share.json")
+            discovery = await discover_ollama(selection["ollama_url"], completion=True)
             operator = Operator(
                 OperatorConfig.load(target["connection_file"]), directory
             )
             try:
                 await run_share(
                     operator,
-                    model=target["model"],
+                    model=discovery.model,
                     ollama_url=selection["ollama_url"],
                     worker_name=selection["worker_name"],
                     capacity=selection["capacity"],

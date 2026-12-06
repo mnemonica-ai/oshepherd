@@ -120,7 +120,7 @@ In another terminal, from the repository root:
 ```sh
 uv run --locked oshepherd share \
   --connection-file "$PWD/.oshepherd/local/end-user/operator/connection.json" \
-  --state-dir "$PWD/.oshepherd/local/end-user/operator" --model llama3.2:3b
+  --state-dir "$PWD/.oshepherd/local/end-user/operator"
 ```
 
 Wait for **Inference verified** and keep `share` running while you send requests.

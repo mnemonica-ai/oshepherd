@@ -238,7 +238,31 @@ class OllamaDiscovery:
     model: str | None
 
 
-async def discover_ollama(url="http://127.0.0.1:11434", model=None, *, client=None):
+async def _smallest_completion_model(client, url, names, sizes):
+    for name in sorted(names, key=lambda name: sizes[name]):
+        async with client.stream("POST", url + "/api/show", json={"model": name}) as r:
+            if r.status_code != 200:
+                continue
+            details = json.loads(await bounded_response(r, 1048576))
+        if not isinstance(details, dict):
+            continue
+        capabilities = details.get("capabilities")
+        # Same rule as the worker: older Ollama omits capabilities (completion).
+        if not capabilities or (
+            isinstance(capabilities, list) and "completion" in capabilities
+        ):
+            return name
+    raise OnboardingError(
+        "Ollama has no text-generation model for the inference check; "
+        "install one or select it with --model"
+    )
+
+
+async def discover_ollama(
+    url="http://127.0.0.1:11434", model=None, *, completion=False, client=None
+):
+    """List installed models. With `completion`, also choose the smallest
+    text-generation model when none is given, for the startup inference check."""
     url = ollama_origin(url)
     owned = client is None
     client = client or httpx.AsyncClient(timeout=5, follow_redirects=False)
@@ -253,7 +277,7 @@ async def discover_ollama(url="http://127.0.0.1:11434", model=None, *, client=No
         values = data.get("models") if isinstance(data, dict) else None
         if not isinstance(values, list) or len(values) > 256:
             raise ValueError()
-        names = []
+        names, sizes = [], {}
         for value in values:
             name = value.get("name") if isinstance(value, dict) else None
             if (
@@ -264,6 +288,8 @@ async def discover_ollama(url="http://127.0.0.1:11434", model=None, *, client=No
                 raise ValueError()
             if name not in names:
                 names.append(name)
+                size = value.get("size")
+                sizes[name] = size if type(size) is int and size >= 0 else float("inf")
         if not names:
             raise OnboardingError(
                 "Ollama has no installed models; install a model separately, then retry"
@@ -272,9 +298,10 @@ async def discover_ollama(url="http://127.0.0.1:11434", model=None, *, client=No
             raise OnboardingError(
                 "Selected model is not installed on this Ollama server"
             )
-        return OllamaDiscovery(
-            url, tuple(names), model or (names[0] if len(names) == 1 else None)
-        )
+        if model is None and completion:
+            async with asyncio.timeout(30):
+                model = await _smallest_completion_model(client, url, names, sizes)
+        return OllamaDiscovery(url, tuple(names), model)
     except OnboardingError:
         raise
     except (httpx.HTTPError, TimeoutError):

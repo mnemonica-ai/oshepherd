@@ -69,15 +69,17 @@ chmod 600 ~/second-worker.invitation.json
 uv run --locked oshepherd join \
   --invitation-file ~/second-worker.invitation.json \
   --state-dir ~/.local/state/oshepherd/second-worker \
-  --ollama-url http://127.0.0.1:11434 \
-  --model llama3.2:3b
+  --ollama-url http://127.0.0.1:11434
 ```
 
 With a globally installed candidate, replace `uv run --locked oshepherd` with
 `oshepherd`. Keep this process running. Wait for **Worker connected**; the
 command saves its session privately in the selected state directory.
-`--model` selects a model during discovery; the worker advertises all compatible
-installed models, not just that one.
+The worker shares every model installed in its Ollama server; add or remove
+models with `ollama pull` and `ollama rm`. Requests are routed by model name, so
+a name installed on several workers can be served by any of them, even when
+the builds differ (for example, `ollama list` shows different IDs on macOS and
+Linux). Answers can then differ slightly depending on which worker runs a job.
 
 Do not copy another worker's saved state onto this machine. Each worker needs its
 own invitation and session. After successful enrollment, delete the transferred
@@ -199,8 +201,7 @@ OLLAMA_HOST=127.0.0.1:11435 ollama pull llama3.2:3b
 uv run --locked oshepherd join \
   --invitation-file .oshepherd/local/second-local-worker.invitation.json \
   --state-dir .oshepherd/local/second-local-worker \
-  --ollama-url http://127.0.0.1:11435 \
-  --model llama3.2:3b
+  --ollama-url http://127.0.0.1:11435
 ```
 
 Verify as above. Restart with only

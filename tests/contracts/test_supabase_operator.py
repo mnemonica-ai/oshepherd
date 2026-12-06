@@ -52,7 +52,7 @@ def test_bundle_contains_only_release_artifacts_and_refuses_existing_files(tmp_p
     bundle = tmp_path / "bundle"
     export_bundle(bundle)
     assert (bundle / "supabase/functions/ollama/index.ts").is_file()
-    assert len(list((bundle / "supabase/migrations").glob("*.sql"))) == 7
+    assert len(list((bundle / "supabase/migrations").glob("*.sql"))) == 8
     assert not (bundle / ".oshepherd").exists()
     assert not list(bundle.rglob("*.env"))
     with pytest.raises(OperatorError, match="bundle_directory_not_empty"):

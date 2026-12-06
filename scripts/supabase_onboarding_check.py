@@ -237,8 +237,6 @@ async def run(args):
             str(invitation),
             "--state-dir",
             str(join_dir),
-            "--model",
-            args.model,
         )
         await wait_registered(worker, "another-machine")
         previous_generation = await generation("another-machine")
@@ -257,8 +255,6 @@ async def run(args):
             "join",
             "--state-dir",
             str(join_dir),
-            "--model",
-            args.model,
         )
         await wait_registered(worker, "another-machine", previous_generation)
         result["join_restart_generation_advanced"] = True

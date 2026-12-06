@@ -44,7 +44,7 @@ from this checkout, use a separate state directory:
 
 ```sh
 uv run --locked oshepherd share \
-  --state-dir "$PWD/.oshepherd/cloud/first-run" --model llama3.2:3b
+  --state-dir "$PWD/.oshepherd/cloud/first-run"
 ```
 
 Run this from the repository root. Choose a new dedicated test project in the
@@ -61,8 +61,9 @@ oshepherd share
 
 The command walks you through setup:
 
-1. **Pick a model** from the ones Ollama already has. It is used for the first
-   test request only; the worker serves all of your installed models.
+1. **Find your models.** The worker shares every model Ollama already has. The
+   first test request uses the smallest one that can generate text; pass
+   `--model <name>` to test with another. Nothing is downloaded.
 2. **Paste your Supabase access token** at the hidden prompt.
 3. **Choose a project.** Select an existing one, or create one in an existing or
    new organization. To create one, give it a name and pick a region. Review the
@@ -172,7 +173,7 @@ If you already have a prepared operator connection file, skip the wizard:
 
 ```sh
 oshepherd share --connection-file /private/path/connection.json \
-  --state-dir /private/path/operator --model llama3.2:3b
+  --state-dir /private/path/operator
 ```
 
 A first run with a prepared connection also needs `--owner-subject`, the Supabase

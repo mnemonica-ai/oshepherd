@@ -70,8 +70,7 @@ In Terminal 1, from the repository root:
 ```sh
 uv run --locked oshepherd share \
   --state-dir "$PWD/.oshepherd/cloud/first-run" \
-  --ollama-url http://127.0.0.1:11434 \
-  --model llama3.2:3b
+  --ollama-url http://127.0.0.1:11434
 ```
 
 Use this same state directory on retries and later restarts. Do not pass a local
@@ -97,8 +96,8 @@ connected**, **storage cleanup active**, and finally **inference verified**.
 The final message includes an endpoint like
 `https://<project-ref>.supabase.co/functions/v1/ollama` and the path to
 `.oshepherd/cloud/first-run/client.json`. Keep Terminal 1 running: it supervises
-the worker and result cleanup. The selected model is used for verification;
-the worker advertises all compatible installed models.
+the worker and result cleanup. The worker shares every installed model. The
+startup check uses the smallest one; pass `--model` to check another.
 
 Worker job activity appears in this terminal and is saved in
 `.oshepherd/cloud/first-run/local.worker-session.log`. Follow it from another
