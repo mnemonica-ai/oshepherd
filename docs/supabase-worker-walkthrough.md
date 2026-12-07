@@ -15,8 +15,8 @@ examples use its operator state directory, `.oshepherd/cloud/first-run`. Keep
 `oshepherd share` running on that machine: it runs the first worker and stored
 result cleanup. Run operator commands below from that checkout in another terminal.
 
-On the second machine, install Ollama and the same oshepherd candidate as the
-operator. Use a matching checkout with Python 3.12 and uv, or follow [candidate installation](install.md#install-the-010rc3-candidate).
+On the second machine, install Ollama and the same oshepherd version as the
+operator. Use a matching checkout with Python 3.12 and uv, or follow [installation](install.md#install-with-supabase-support).
 For a checkout, run:
 
 ```sh
@@ -72,7 +72,7 @@ uv run --locked oshepherd join \
   --ollama-url http://127.0.0.1:11434
 ```
 
-With a globally installed candidate, replace `uv run --locked oshepherd` with
+With a globally installed package, replace `uv run --locked oshepherd` with
 `oshepherd`. Keep this process running. Wait for **Worker connected**; the
 command saves its session privately in the selected state directory.
 The worker shares every model installed in its Ollama server; add or remove
@@ -148,7 +148,7 @@ a lost RPC response: inspect `oshepherd.jobs` for the authoritative state. Metad
 requests served directly by the gateway do not create worker execution events.
 
 Restart an existing foreground worker with the updated checkout to enable these
-logs. For an installed service, update its candidate package following the
+logs. For an installed service, update its package following the
 [installation instructions](install.md), then restart the service.
 
 ## 5. Stop and restart the worker

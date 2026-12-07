@@ -12,8 +12,8 @@ container-image and model downloads need internet access.
 For a hosted installation, use the separate
 [Supabase Cloud walkthrough](supabase-cloud-walkthrough.md).
 
-This guide uses the `0.1.0rc3` candidate. The checkout is enough
-for local testing. See [candidate installation](install.md#install-the-010rc3-candidate)
+This guide uses `0.0.25`. The checkout is enough
+for local testing. See [installation](install.md#install-with-supabase-support)
 to install it from PyPI.
 
 ## 1. Prepare the checkout and models

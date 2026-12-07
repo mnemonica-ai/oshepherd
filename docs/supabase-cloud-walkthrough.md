@@ -8,8 +8,8 @@ outbound. No inbound Ollama port or tunnel is needed.
 For a fully local installation with Docker and Studio, use the separate
 [local walkthrough](supabase-walkthrough.md).
 
-This guide runs the `0.1.0rc3` candidate from this checkout. For an
-installed package, follow [candidate installation](install.md#install-the-010rc3-candidate).
+This guide runs `0.0.25` from this checkout. For an
+installed package, follow [installation](install.md#install-with-supabase-support).
 Docker, the Supabase CLI and `psql` are not required for this cloud example.
 
 ## 1. Create an organization and access token
@@ -22,7 +22,7 @@ Docker, the Supabase CLI and `psql` are not required for this cloud example.
 4. Open [Account → Access Tokens](https://supabase.com/dashboard/account/tokens)
    and create a personal access token named `oshepherd-cloud-test`.
 
-For the initial candidate test, the documented path uses a full-access token
+For this release, the documented path uses a full-access token
 (shown as Legacy in Supabase) with a short expiration covering the test. It can
 access every organization/project your account can access; the minimum
 fine-grained permission set for this wizard has not been qualified. Keep the
@@ -217,7 +217,7 @@ For another physical machine, background services, or installation disablement,
 see the [hosted operations guide](setup-supabase.md). That guide's examples use
 the default state directory: substitute `.oshepherd/cloud/first-run` for this
 walkthrough, and pass its `connection.json` when an operator command requires it.
-Background services require an installed candidate wheel, not an editable checkout.
+Background services require an installed package, not an editable checkout.
 
 ## Limits and troubleshooting
 

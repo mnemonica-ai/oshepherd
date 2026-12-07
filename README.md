@@ -26,6 +26,16 @@ your machines; prompts, jobs and results pass through Supabase.
   <img src="assets/oshepherd_overview.svg" alt="Any Ollama client sends requests to the oshepherd gateway: a Supabase Edge Function that queues jobs in Postgres, or a FastAPI server that queues them in Redis. Any available Ollama worker runs the job and stores the result in the broker, and the gateway returns it to the client." width="880">
 </p>
 
+## Demo and walkthroughs
+
+<p align="center">
+  <a href="https://mnemonica-ai.github.io/oshepherd/docs/demo.html">
+    <img src="assets/oshepherd_demo.png" alt="oshepherd demo: a chat app answered through one Supabase gateway by Thinking Machines Inkling 2 Mini on a Linux GPU worker and Google Gemma 2B on a laptop worker, both served by Ollama" width="880">
+  </a>
+  <br>
+  <b><a href="https://mnemonica-ai.github.io/oshepherd/docs/demo.html">Watch the demo</a></b>: Thinking Machines Inkling and Google Gemma on two Ollama workers behind one Supabase gateway
+</p>
+
 **Choose a walkthrough:**
 
 | Example | Where Supabase runs | Needs | Guide |
@@ -40,8 +50,8 @@ the [client onboarding walkthrough](docs/supabase-client-walkthrough.md)
 to give a script its own credentials, or the [operations guide](docs/setup-supabase.md)
 to run in the background, restart or disable an installation.
 
-Supabase support is experimental and published as the `0.1.0rc3` release
-candidate: `uv tool install --python 3.12 'oshepherd[supabase]==0.1.0rc3'`. See the
+Supabase support is experimental and published in `0.0.25`:
+`uv tool install --python 3.12 'oshepherd[supabase]==0.0.25'`. See the
 [documentation index](docs/README.md) for installation, operations, database
 references and development guides, and the [progress ledger](docs/plans/supabase/progress.md)
 for validation status.
@@ -203,7 +213,7 @@ through the Edge proxy; this remains a release qualification gate.
 See the [remaining plan](docs/plans/supabase/next-steps.md),
 [compatibility matrix](docs/plans/supabase/compatibility.md) and
 [progress ledger](docs/plans/supabase/progress.md). Supabase is the primary
-workflow, but the candidate is not production-qualified.
+workflow, but it is not production-qualified yet.
 
 ## Development
 
