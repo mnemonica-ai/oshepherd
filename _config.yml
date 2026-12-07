@@ -43,6 +43,10 @@ defaults:
       title: Guides
       nav_order: 2
   - scope:
+      path: docs/demo.md
+    values:
+      nav_order: 2.5
+  - scope:
       path: docs/install.md
     values:
       nav_order: 3

@@ -8,6 +8,7 @@ with its existing CLI defaults. The Supabase candidate is published as
 
 | Task | Guide |
 | --- | --- |
+| See two workers with different models behind one gateway | [Demo video and steps](demo.md) |
 | Install from a checkout or candidate wheel | [Installation](install.md) |
 | Run everything locally with Docker and inspect the database in Studio | [Local Supabase walkthrough](supabase-walkthrough.md) |
 | Use Supabase Cloud with Ollama on your machine | [Cloud walkthrough](supabase-cloud-walkthrough.md) |

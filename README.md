@@ -26,6 +26,16 @@ your machines; prompts, jobs and results pass through Supabase.
   <img src="assets/oshepherd_overview.svg" alt="Any Ollama client sends requests to the oshepherd gateway: a Supabase Edge Function that queues jobs in Postgres, or a FastAPI server that queues them in Redis. Any available Ollama worker runs the job and stores the result in the broker, and the gateway returns it to the client." width="880">
 </p>
 
+## Demo and walkthroughs
+
+<p align="center">
+  <a href="https://mnemonica-ai.github.io/oshepherd/docs/demo.html">
+    <img src="assets/oshepherd_demo.png" alt="Demo: a chat app answered through one oshepherd gateway by two workers, a Linux GPU host and a laptop, each with different Ollama models" width="880">
+  </a>
+  <br>
+  <b><a href="https://mnemonica-ai.github.io/oshepherd/docs/demo.html">Watch the demo</a></b>: two workers with different Ollama models behind one gateway
+</p>
+
 **Choose a walkthrough:**
 
 | Example | Where Supabase runs | Needs | Guide |
