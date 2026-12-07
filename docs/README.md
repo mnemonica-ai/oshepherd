@@ -1,15 +1,15 @@
 # Documentation
 
 Supabase is oshepherd's primary setup path. Redis/Celery/FastAPI remains supported
-with its existing CLI defaults. The Supabase candidate is published as
-`0.1.0rc3`; see [installation](install.md).
+with its existing CLI defaults. Supabase support is published in `0.0.25`;
+see [installation](install.md).
 
 ## Start and use an installation
 
 | Task | Guide |
 | --- | --- |
 | See two workers with different models behind one gateway | [Demo video and steps](demo.md) |
-| Install from a checkout or candidate wheel | [Installation](install.md) |
+| Install from PyPI, a checkout or a local wheel | [Installation](install.md) |
 | Run everything locally with Docker and inspect the database in Studio | [Local Supabase walkthrough](supabase-walkthrough.md) |
 | Use Supabase Cloud with Ollama on your machine | [Cloud walkthrough](supabase-cloud-walkthrough.md) |
 | Add another machine that serves inference | [Worker onboarding: invite/join](supabase-worker-walkthrough.md) |

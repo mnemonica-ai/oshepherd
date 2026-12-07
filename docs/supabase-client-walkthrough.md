@@ -14,14 +14,14 @@ running on the operator machine for inference and stored-result cleanup. These
 commands run from that checkout and use `.oshepherd/cloud/first-run`, the state
 directory created by that guide.
 
-Use the checkout or the [installed `0.1.0rc3` candidate](install.md#install-the-010rc3-candidate).
+Use the checkout or the [installed `0.0.25` release](install.md#install-with-supabase-support).
 Confirm the commands are available:
 
 ```sh
 uv run --locked oshepherd client --help
 ```
 
-For a globally installed candidate, replace `uv run --locked oshepherd` with
+For a globally installed package, replace `uv run --locked oshepherd` with
 `oshepherd`. If your installation uses another state directory, substitute it in
 every operator command below. For the default `share` state, omit `--state-dir`.
 

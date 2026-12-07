@@ -50,8 +50,8 @@ the [client onboarding walkthrough](docs/supabase-client-walkthrough.md)
 to give a script its own credentials, or the [operations guide](docs/setup-supabase.md)
 to run in the background, restart or disable an installation.
 
-Supabase support is experimental and published as the `0.1.0rc3` release
-candidate: `uv tool install --python 3.12 'oshepherd[supabase]==0.1.0rc3'`. See the
+Supabase support is experimental and published in `0.0.25`:
+`uv tool install --python 3.12 'oshepherd[supabase]==0.0.25'`. See the
 [documentation index](docs/README.md) for installation, operations, database
 references and development guides, and the [progress ledger](docs/plans/supabase/progress.md)
 for validation status.
@@ -213,7 +213,7 @@ through the Edge proxy; this remains a release qualification gate.
 See the [remaining plan](docs/plans/supabase/next-steps.md),
 [compatibility matrix](docs/plans/supabase/compatibility.md) and
 [progress ledger](docs/plans/supabase/progress.md). Supabase is the primary
-workflow, but the candidate is not production-qualified.
+workflow, but it is not production-qualified yet.
 
 ## Development
 

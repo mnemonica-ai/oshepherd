@@ -1,33 +1,32 @@
 # Install oshepherd
 
 For the Supabase workflow, install the
-[0.1.0rc3 release candidate](#install-the-010rc3-candidate), then choose the
+[`0.0.25` release with Supabase support](#install-with-supabase-support), then choose the
 [local Docker walkthrough](supabase-walkthrough.md) or the
 [Supabase Cloud walkthrough](supabase-cloud-walkthrough.md).
 
 | Setup | Guide | Package |
 | --- | --- | --- |
-| Supabase, local Docker | [Local walkthrough](supabase-walkthrough.md) | `oshepherd[supabase]==0.1.0rc3` or this checkout |
-| Supabase Cloud | [Cloud walkthrough](supabase-cloud-walkthrough.md) | `oshepherd[supabase]==0.1.0rc3` or this checkout |
+| Supabase, local Docker | [Local walkthrough](supabase-walkthrough.md) | `oshepherd[supabase]==0.0.25` or this checkout |
+| Supabase Cloud | [Cloud walkthrough](supabase-cloud-walkthrough.md) | `oshepherd[supabase]==0.0.25` or this checkout |
 | Redis, legacy self-hosted setup | [Redis](setup-redis.md) | `oshepherd` (latest stable) or this checkout |
 
-The Supabase backend is published as an experimental release candidate. Plain
-`oshepherd` installs, including the unpinned commands under
+The Supabase backend is experimental. Plain `oshepherd` installs, including
+the commands under
 [the legacy published package](#install-the-legacy-published-package-with-uv),
-still get the latest stable version, which does not include Supabase.
+only include the Redis setup's libraries. Add the `[supabase]` extra for Supabase.
 
-## Install the 0.1.0rc3 candidate
+## Install with Supabase support
 
-Pin the version: uv and pip skip release candidates unless you ask for one. Keep
-the `[supabase]` suffix; it adds the libraries the Supabase setups need:
+Keep the `[supabase]` suffix; it adds the libraries the Supabase setups need:
 
 ```sh
-uv tool install --python 3.12 'oshepherd[supabase]==0.1.0rc3'
+uv tool install --python 3.12 'oshepherd[supabase]==0.0.25'
 oshepherd share --help
 ```
 
 If an older oshepherd is already installed, add `--force` to replace it. To run it
-once without installing, use `uvx --from 'oshepherd[supabase]==0.1.0rc3' oshepherd share`.
+once without installing, use `uvx --from 'oshepherd[supabase]==0.0.25' oshepherd share`.
 Background services need an installed package, not `uvx`.
 
 ### From a checkout
@@ -46,7 +45,7 @@ empty:
 ```sh
 uv run --locked python -m scripts.verify_candidate --build \
   --dist .oshepherd/local/candidate --report .oshepherd/local/candidate.json
-uv tool install --python 3.12 '/absolute/path/oshepherd-0.1.0rc3-py3-none-any.whl[supabase]'
+uv tool install --python 3.12 '/absolute/path/oshepherd-0.0.25-py3-none-any.whl[supabase]'
 ```
 
 ## Install the legacy published package with uv
@@ -109,22 +108,21 @@ python3.12 -m venv ~/.venvs/oshepherd
 ~/.venvs/oshepherd/bin/oshepherd --help
 ```
 
-Those commands install the latest stable package. For Supabase, install the
-candidate instead:
+Those commands install the Redis setup. For Supabase, add the extra instead:
 
 ```sh
-~/.venvs/oshepherd/bin/pip install 'oshepherd[supabase]==0.1.0rc3'
+~/.venvs/oshepherd/bin/pip install 'oshepherd[supabase]==0.0.25'
 ```
 
 Background services accept this environment as long as it stays in place. Don't
 create it under a temporary or cache directory. When replacing an installed
-candidate, uninstall its service first and reinstall the service afterwards as
+package, uninstall its service first and reinstall the service afterwards as
 described under [upgrade or remove](#upgrade-or-remove).
 
 ## Ask a coding agent to install it
 
 Paste this into a coding agent such as Claude Code. Replace `PACKAGE` with
-`oshepherd` for the Redis setup, or with `'oshepherd[supabase]==0.1.0rc3'` for
+`oshepherd` for the Redis setup, or with `'oshepherd[supabase]==0.0.25'` for
 Supabase setups:
 
 ```text
