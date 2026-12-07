@@ -1,10 +1,20 @@
-# Demo: two workers serving different Ollama models through one Supabase gateway
+---
+title: "Demo: Thinking Machines Inkling and Google Gemma on Ollama with Supabase"
+description: >-
+  Video demo of oshepherd running Thinking Machines Lab's Inkling 2 Mini and
+  Google's Gemma 2B on two Ollama workers. A chat app sends every request to one
+  Supabase gateway.
+---
+
+# Demo: Thinking Machines Inkling 2 Mini and Google Gemma 2B on two Ollama workers, through one Supabase gateway
 
 One Supabase Cloud project and two machines, each running its own Ollama models.
-A chat app sends every request to the same hosted gateway, and whichever worker
+A Linux GPU host serves Thinking Machines Lab's Inkling 2 Mini
+(`inkling-2-mini:ora`), and a laptop serves Google's Gemma 2B (`gemma:2b`). A
+chat app sends every request to the same hosted gateway, and whichever worker
 has the selected model handles the request.
 
-<div style="position: relative; width: 100%; max-width: calc(80vh * 1920 / 1080); max-width: calc(80svh * 1920 / 1080); margin: 0 auto; aspect-ratio: 1920 / 1080;"><iframe src="https://app.supademo.com/video/embed/cmxchc4il0it0qme23elcvnls" title="Oshepherd Demo: 2 workers with different Ollama models available" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowfullscreen style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"></iframe></div>
+<div style="position: relative; width: 100%; max-width: calc(80vh * 1920 / 1080); max-width: calc(80svh * 1920 / 1080); margin: 0 auto; aspect-ratio: 1920 / 1080;"><iframe src="https://app.supademo.com/video/embed/cmxchc4il0it0qme23elcvnls" title="oshepherd demo: Thinking Machines Inkling 2 Mini and Google Gemma 2B on two Ollama workers with Supabase" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowfullscreen style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"></iframe></div>
 
 If the player does not load, [watch the video on Supademo](https://app.supademo.com/video/cmxchc4il0it0qme23elcvnls).
 
@@ -41,7 +51,7 @@ If the player does not load, [watch the video on Supademo](https://app.supademo.
    application key serve both models, and the chat app cannot tell which machine
    answered.
 
-## Reproduce it
+## Run it yourself
 
 You need two machines with Python 3.12, uv and Ollama, and a Supabase account
 with a Free organization. Give each machine a different chat model. When both
@@ -52,8 +62,8 @@ machines have a model with the same name, either one can serve it.
 ```sh
 uv tool install --python 3.12 'oshepherd[supabase]==0.0.25'
 oshepherd --version
-ollama pull inkling-2-mini   # on A: any model B does not have
-ollama pull gemma:2b      # on B
+ollama pull inkling-2-mini   # on A, listed as inkling-2-mini:latest
+ollama pull gemma:2b         # on B
 ```
 
 ### 2. Create the hosted installation on A

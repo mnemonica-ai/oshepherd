@@ -25,7 +25,9 @@ uv tool install --python 3.12 'oshepherd[supabase]==0.0.25'
 oshepherd share --help
 ```
 
-If an older oshepherd is already installed, add `--force` to replace it. To run it
+If another oshepherd version is already installed, add `--force` to replace it.
+This includes the `0.1.0rc*` candidates: they sort above `0.0.25`, so
+`uv tool upgrade` keeps them instead of moving to this release. To run it
 once without installing, use `uvx --from 'oshepherd[supabase]==0.0.25' oshepherd share`.
 Background services need an installed package, not `uvx`.
 

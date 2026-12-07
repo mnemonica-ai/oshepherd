@@ -30,10 +30,10 @@ your machines; prompts, jobs and results pass through Supabase.
 
 <p align="center">
   <a href="https://mnemonica-ai.github.io/oshepherd/docs/demo.html">
-    <img src="assets/oshepherd_demo.png" alt="Demo: a chat app answered through one oshepherd gateway by two workers, a Linux GPU host and a laptop, each with different Ollama models" width="880">
+    <img src="assets/oshepherd_demo.png" alt="oshepherd demo: a chat app answered through one Supabase gateway by Thinking Machines Inkling 2 Mini on a Linux GPU worker and Google Gemma 2B on a laptop worker, both served by Ollama" width="880">
   </a>
   <br>
-  <b><a href="https://mnemonica-ai.github.io/oshepherd/docs/demo.html">Watch the demo</a></b>: two workers with different Ollama models behind one gateway
+  <b><a href="https://mnemonica-ai.github.io/oshepherd/docs/demo.html">Watch the demo</a></b>: Thinking Machines Inkling and Google Gemma on two Ollama workers behind one Supabase gateway
 </p>
 
 **Choose a walkthrough:**
