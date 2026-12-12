@@ -14,6 +14,27 @@ import httpx
 from .releases import Database, OperatorError
 
 
+KNOWN_ERRORS = (
+    "oshepherd_resource_collision",
+    "oshepherd_schema_drift",
+    "oshepherd_migration_conflict",
+    "oshepherd_schedule_collision",
+    "oshepherd_bucket_mismatch",
+    "oshepherd_exposed_schema_missing",
+)
+
+
+def known_database_error(message):
+    """Return an exact known primary error; never echo other provider text."""
+    match = re.search(
+        r"(?:^|\n)(?:Failed to run sql query: )?ERROR:\s*(?:P0001:\s*)?([^\n]+)",
+        message if isinstance(message, str) else "",
+    )
+    if match and match.group(1).strip() in KNOWN_ERRORS:
+        return match.group(1).strip()
+    return None
+
+
 class ManagementDatabase(Database):
     def __init__(self, config, access_token, organization_id, *, client=None):
         if (
@@ -74,21 +95,9 @@ class ManagementDatabase(Database):
                             message = json.loads(content).get("message", "")
                         except (ValueError, AttributeError):
                             message = ""
-                        known = (
-                            "oshepherd_resource_collision",
-                            "oshepherd_schema_drift",
-                            "oshepherd_migration_conflict",
-                            "oshepherd_schedule_collision",
-                            "oshepherd_bucket_mismatch",
-                            "oshepherd_exposed_schema_missing",
+                        raise OperatorError(
+                            known_database_error(message) or "migration_failed"
                         )
-                        match = re.search(
-                            r"(?:^|\n)(?:Failed to run sql query: )?ERROR:\s*(?:P0001:\s*)?([^\n]+)",
-                            message if isinstance(message, str) else "",
-                        )
-                        if match and match.group(1).strip() in known:
-                            raise OperatorError(match.group(1).strip())
-                        raise OperatorError("migration_failed")
                     raise OperatorError(
                         "database_outcome_ambiguous_resume_installation"
                         if method == "POST"

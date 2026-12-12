@@ -147,6 +147,11 @@ class EdgeDeployment:
                     raise OperatorError("edge_function_collision")
             if not receipt and current and not adopt_existing:
                 raise OperatorError("edge_function_collision")
+            # Supabase CLI commands cannot bundle without deploying, so they
+            # learn the provider's bundle hash only after a deployment.
+            bundles = getattr(self.provider, "bundles", True)
+            if not bundles and not receipt and current:
+                raise OperatorError("edge_adoption_requires_access_token")
             values = self.values(state)
             hashes = {
                 name: hashlib.sha256(value.encode()).hexdigest()
@@ -171,7 +176,11 @@ class EdgeDeployment:
                 receipt["function_name"]
                 if receipt
                 else (
-                    current["name"] if current else "oshepherd-" + str(state.cluster_id)
+                    current["name"]
+                    if current
+                    else (
+                        "oshepherd-" + str(state.cluster_id) if bundles else "ollama"
+                    )
                 )
             )
             metadata = {
@@ -179,24 +188,26 @@ class EdgeDeployment:
                 "entrypoint_path": "supabase/functions/ollama/index.ts",
                 "verify_jwt": False,
             }
-            # Bundling has no deployment side effect. Save its provider hash so
-            # a lost deployment acknowledgement can be reconciled exactly.
-            bundled = await self.provider.request(
-                "POST",
-                self.base + "/functions/deploy",
-                params={"slug": "ollama", "bundleOnly": "1"},
-                data={"metadata": json.dumps(metadata)},
-                files=files,
-            )
-            digest = bundled.get("ezbr_sha256") if isinstance(bundled, dict) else None
-            if (
-                not isinstance(digest, str)
-                or len(digest) != 64
-                or any(c not in "0123456789abcdef" for c in digest)
-            ):
-                raise OperatorError("invalid_edge_bundle_response")
-            if not receipt and current and current.get("ezbr_sha256") != digest:
-                raise OperatorError("edge_adoption_artifact_mismatch")
+            if bundles:
+                # Bundling has no deployment side effect. Save its provider hash
+                # so a lost deployment acknowledgement can be reconciled exactly.
+                bundled = await self.provider.request(
+                    "POST",
+                    self.base + "/functions/deploy",
+                    params={"slug": "ollama", "bundleOnly": "1"},
+                    data={"metadata": json.dumps(metadata)},
+                    files=files,
+                )
+                digest = _digest(bundled)
+                if not receipt and current and current.get("ezbr_sha256") != digest:
+                    raise OperatorError("edge_adoption_artifact_mismatch")
+            else:
+                # The last verified deployment of this exact artifact, if any.
+                digest = (
+                    receipt.get("bundle_sha256")
+                    if receipt and receipt.get("deployed_artifact_sha256") == artifact
+                    else None
+                )
             receipt = receipt or {
                 "v": 1,
                 "project_ref": self.config.project_ref,
@@ -207,11 +218,9 @@ class EdgeDeployment:
                 "stage": "claimed",
                 "secret_hashes": {},
             }
-            receipt.update(
-                artifact_sha256=artifact,
-                bundle_sha256=digest,
-                pending_secret_hashes=hashes,
-            )
+            receipt.update(artifact_sha256=artifact, pending_secret_hashes=hashes)
+            if bundles:
+                receipt["bundle_sha256"] = digest
             write_private_json(self.receipt_file, receipt)
             if any(secrets.get(key) != hashes[key] for key in values):
                 await self.provider.request(
@@ -239,6 +248,8 @@ class EdgeDeployment:
                     files=files,
                 )
             current, live_secrets = await self.inventory()
+            if not bundles and current:
+                digest = _digest(current)
             if (
                 not current
                 or current.get("name") != name
@@ -255,7 +266,12 @@ class EdgeDeployment:
                 or not await self.verified_health(state)
             ):
                 raise OperatorError("edge_deployment_not_verified")
-            receipt.update(function_id=current["id"], stage="deployed")
+            receipt.update(
+                function_id=current["id"],
+                stage="deployed",
+                bundle_sha256=digest,
+                deployed_artifact_sha256=artifact,
+            )
             write_private_json(self.receipt_file, receipt)
             return {
                 "gateway_deployed": True,
@@ -331,3 +347,14 @@ class EdgeDeployment:
                 "data_preserved": True,
                 "shared_configuration_preserved": True,
             }
+
+
+def _digest(value):
+    digest = value.get("ezbr_sha256") if isinstance(value, dict) else None
+    if (
+        not isinstance(digest, str)
+        or len(digest) != 64
+        or any(c not in "0123456789abcdef" for c in digest)
+    ):
+        raise OperatorError("invalid_edge_bundle_response")
+    return digest

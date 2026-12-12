@@ -27,14 +27,27 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
   [Install with Supabase support](install.md#install-with-supabase-support).
 - [Ollama](https://ollama.com/download) running, with at least one model pulled.
   oshepherd never downloads models.
-- A [Supabase](https://supabase.com) account on the Free plan, and a personal access
-  token from **Account → Access Tokens**
-  ([supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens)).
-  oshepherd keeps a private copy in its state directory for setup and recovery. A
-  finished installation restarts without it, so you can revoke the token afterwards.
-  If a later step needs one, you are asked for a new token.
+- A [Supabase](https://supabase.com) account on the Free plan, and one of three
+  ways to let oshepherd manage it:
+  1. **Paste a personal access token.** Create one under **Account → Access
+     Tokens** ([supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens))
+     and paste it at the hidden prompt. oshepherd keeps a private copy in its
+     state directory for setup and recovery.
+  2. **Reuse the Supabase CLI's saved token.** Run `supabase login` once.
+     oshepherd reads the token the same way the CLI finds it:
+     `SUPABASE_ACCESS_TOKEN`, then the OS keyring (macOS Keychain, Linux Secret
+     Service), then `~/.supabase/access-token`. macOS may ask once to allow
+     access to the "Supabase CLI" Keychain item.
+  3. **Run Supabase CLI commands (recommended with Supabase CLI 3).** Run
+     `supabase login` once. oshepherd runs `supabase` commands and never sees a
+     token, so access stays under the CLI's own login and controls.
 
-No Supabase CLI, database password, `psql` or hand-written config file is needed.
+  Modes 2 and 3 save only the choice, so `supabase logout` also ends
+  oshepherd's access. A finished installation restarts without any of them, so
+  you can log out or revoke the token afterwards. If a later step needs
+  authorization, you are asked again.
+
+No database password, `psql` or hand-written config file is needed.
 
 ### Moving from a local Docker test
 
@@ -64,7 +77,9 @@ The command walks you through setup:
 1. **Find your models.** The worker shares every model Ollama already has. The
    first test request uses the smallest one that can generate text; pass
    `--model <name>` to test with another. Nothing is downloaded.
-2. **Paste your Supabase access token** at the hidden prompt.
+2. **Authorize Supabase.** Choose **1** to paste a token, **2** to reuse the
+   Supabase CLI's saved token, or **3** to run Supabase CLI commands. Options 2
+   and 3 appear only when oshepherd finds a CLI login or Supabase CLI 3.
 3. **Choose a project.** Select an existing one, or create one in an existing or
    new organization. To create one, give it a name and pick a region. Review the
    exact resource name before you confirm; it ends in a unique suffix used for
@@ -183,6 +198,14 @@ Management API with `--database-provider-file`. Pass the same connection and
 state options to `invite`. The [operator runbook](plans/supabase/experiments/operator-lifecycle.md)
 covers the separate `oshepherd supabase` commands: upgrade, key rotation and
 worker revocation.
+
+## Known issues
+
+- **546 `WORKER_LIMIT`:** Supabase can stop the Edge gateway when it has used up
+  its CPU time across many or long requests. Retry the request. See the [known issue](plans/supabase/next-steps.md#known-issue-edge-cpu-limit-546-worker_limit).
+- **Closing a stream doesn't stop the job:** through the Edge gateway, inference
+  keeps running after the client disconnects, until Supabase's runtime reports
+  disconnects. The persistent FastAPI gateway cancels correctly.
 
 ## Status
 

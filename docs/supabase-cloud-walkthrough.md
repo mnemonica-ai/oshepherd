@@ -10,30 +10,53 @@ For a fully local installation with Docker and Studio, use the separate
 
 This guide runs `0.0.25` from this checkout. For an
 installed package, follow [installation](install.md#install-with-supabase-support).
-Docker, the Supabase CLI and `psql` are not required for this cloud example.
+Docker and `psql` are not required for this cloud example. The Supabase CLI is
+optional: oshepherd can use it instead of a pasted token.
 
-## 1. Create an organization and access token
+## 1. Create an organization and authorize oshepherd
 
 1. Sign in to the [Supabase dashboard](https://supabase.com/dashboard).
 2. Create an organization such as `oshepherd-test`, choosing the **Free** plan.
    You can also use an existing Free organization.
 3. Leave project creation to oshepherd in step 3. If you already created a
    dedicated test project, select it in the wizard instead of creating another.
-4. Open [Account → Access Tokens](https://supabase.com/dashboard/account/tokens)
-   and create a personal access token named `oshepherd-cloud-test`.
+4. Choose how oshepherd will manage your Supabase account:
+   1. **Paste a token.** Open
+      [Account → Access Tokens](https://supabase.com/dashboard/account/tokens)
+      and create a personal access token named `oshepherd-cloud-test`.
+   2. **Reuse the Supabase CLI's saved token.** Run `supabase login` and finish
+      the browser sign-in. oshepherd finds the token the way the CLI does:
+      `SUPABASE_ACCESS_TOKEN`, the OS keyring, then `~/.supabase/access-token`.
+      Windows needs `SUPABASE_ACCESS_TOKEN`.
+   3. **Run Supabase CLI commands.** Install
+      [Supabase CLI 3](https://supabase.com/docs/guides/local-development/cli/getting-started)
+      and run `supabase login`. oshepherd runs `supabase` commands and never
+      sees a token.
 
-For this release, the documented path uses a full-access token
+   Options 2 and 3 save only the choice, never the token, so `supabase logout`
+   also ends oshepherd's access.
+
+With options 1 and 2, oshepherd acts with a full-access token
 (shown as Legacy in Supabase) with a short expiration covering the test. It can
 access every organization/project your account can access; the minimum
-fine-grained permission set for this wizard has not been qualified. Keep the
-token private and enter it only at the CLI's hidden prompt. It is an account
-personal access token, not a project's publishable or secret API key. See
+fine-grained permission set for this wizard has not been qualified. A pasted
+token goes only into the hidden prompt. It is an account personal access token,
+not a project's publishable or secret API key. See
 [Supabase's token documentation](https://supabase.com/docs/guides/platform/personal-access-tokens).
 
-`oshepherd share` makes direct HTTPS requests to Supabase's Management API for
-setup. It does not run Supabase CLI commands or reuse `supabase login`.
-Manual token entry is the current supported flow; browser authentication is
-[planned follow-up work](plans/supabase/next-steps.md#later-optional-browser-onboarding-and-distribution).
+With options 1 and 2, `oshepherd share` makes direct HTTPS requests to
+Supabase's Management API. With option 3 it runs `supabase` commands instead,
+with these differences:
+
+- The CLI doesn't report an organization's billing plan, so you confirm Free
+  yourself at the prompt.
+- Regions come from the CLI's fixed list rather than live availability.
+- Creating a project passes the generated database password to `supabase
+  projects create` as an argument, so other local users could briefly see it
+  in the process list. Create the project in the dashboard and select it if that
+  matters on a shared machine.
+- Taking over an existing `ollama` function (`--adopt-existing`) needs option 1
+  or 2.
 
 ## 2. Prepare oshepherd and Ollama
 
@@ -78,7 +101,9 @@ Docker `--connection-file`.
 
 Follow the prompts:
 
-1. Paste the personal access token into the hidden prompt.
+1. At **Authorization**, choose **1** to paste the token, **2** to reuse the
+   CLI's saved token, or **3** to run Supabase CLI commands. Without a CLI
+   login or Supabase CLI 3 you go straight to the hidden token prompt.
 2. At **Project number**, choose **0 — Create a new Supabase project**.
 3. Select the existing Free organization you created in step 1.
 4. Confirm Free-plan use. If the provider does not report its plan, check the
@@ -208,10 +233,12 @@ management are outside the current endpoint set.
 ## 8. Stop and continue later
 
 Ctrl-C stops this worker and cleanup, leaving the cloud project in place. Resume
-with the same command and state directory. Setup saves the personal access token
-privately for recovery; a completed installation can resume without that token,
-so it can be revoked after setup. Later administrative actions may need fresh
-authorization.
+with the same command and state directory. A pasted token is saved privately for
+recovery; with options 2 and 3, setup saves only the choice and uses the CLI
+login again on each run. A completed installation resumes without any of them,
+so you can revoke the token or run `supabase logout` after setup. Later
+administrative actions may need fresh authorization; with options 2 and 3, run
+`supabase login` again when asked.
 
 For another physical machine, background services, or installation disablement,
 see the [hosted operations guide](setup-supabase.md). That guide's examples use
@@ -229,6 +256,12 @@ Background services require an installed package, not an editable checkout.
   that model name. Keep Ollama and `share` or `join` running, check `ollama
   list`, and allow up to 30 seconds after `ollama pull` for the worker to report
   it.
+- **Requests fail with 546 `WORKER_LIMIT` (known issue):** Supabase stopped the
+  Edge gateway because it used up its CPU time. Supabase counts that limit per
+  gateway instance, across all the requests it serves, so it can appear after
+  many or long requests. Retry; a new instance takes over. If it keeps happening,
+  report how many requests were running and for how long. The cause is not yet
+  understood; see the [known issue](plans/supabase/next-steps.md#known-issue-edge-cpu-limit-546-worker_limit).
 - **Slow requests:** the synchronous budget is 135 seconds, including queueing
   and model loading. Increasing the client timeout does not extend it.
 - **Large results:** Edge request/response bodies are capped at 1 MiB. The

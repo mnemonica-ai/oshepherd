@@ -40,7 +40,7 @@ your machines; prompts, jobs and results pass through Supabase.
 
 | Example | Where Supabase runs | Needs | Guide |
 | --- | --- | --- | --- |
-| Fully local | Docker containers on your machine, including Studio | Python 3.12, uv, Docker, Supabase CLI **2.116.0**, `psql`, Ollama | [Local walkthrough](docs/supabase-walkthrough.md) |
+| Fully local | Docker containers on your machine, including Studio | Python 3.12, uv, Docker, Supabase CLI **3.6.0**, `psql`, Ollama | [Local walkthrough](docs/supabase-walkthrough.md) |
 | Supabase Cloud | Hosted project created by `oshepherd share`; Ollama stays on your machine | Python 3.12, uv, a Supabase account, Ollama | [Cloud walkthrough](docs/supabase-cloud-walkthrough.md) |
 
 Both examples cover setup, Python requests, database inspection and restart.

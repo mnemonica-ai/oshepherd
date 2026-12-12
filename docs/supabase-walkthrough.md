@@ -19,7 +19,7 @@ to install it from PyPI.
 ## 1. Prepare the checkout and models
 
 Use a checkout of this repository with Python 3.12, [uv](https://docs.astral.sh/uv/), Docker running,
-Supabase CLI **2.116.0**, PostgreSQL's `psql` on your PATH, and Ollama installed.
+Supabase CLI **3.6.0**, PostgreSQL's `psql` on your PATH, and Ollama installed.
 From the repository root:
 
 ```sh
@@ -277,10 +277,11 @@ before interpreting an acceptance run.
   budget. Increasing the Python timeout does not extend the server budget.
 - **Large results:** Edge request/response bodies are limited to 1 MiB. `/jobs`
   supports asynchronous results up to 32 MiB through a separate HTTP workflow.
-- **HTTP 503 or 546:** inspect the private Edge log. The latest standard and
-  System One acceptance reruns hit the runtime CPU limit on the joined worker;
-  increasing the client timeout cannot fix a supervisor limit. Keep that failure
-  separate from earlier successful model checks.
+- **HTTP 503 or 546 `WORKER_LIMIT` (known issue):** the Edge runtime stopped the
+  gateway for using up its CPU time, which it counts across all the requests one
+  gateway instance serves. The local acceptance runs on November 15 and December
+  12 hit it on the joined worker. Look for `CPU time soft limit reached` in the
+  Edge log. Increasing the client timeout cannot fix it; see the [known issue](plans/supabase/next-steps.md#known-issue-edge-cpu-limit-546-worker_limit).
 - **Stream closed:** cancellation is not reliable through the Edge proxy yet;
   inference may continue. This remains experimental.
 

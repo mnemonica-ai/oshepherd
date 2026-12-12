@@ -4,6 +4,7 @@ from pathlib import Path
 
 import click
 
+from . import supabase_cli
 from .management import SupabaseManagement
 from .operator import OperatorConfig, installation_lock
 from .private_files import read_private_json, write_private_json
@@ -62,8 +63,57 @@ async def _free_consent(provider, organization):
 
 def _remember_token(directory, provider):
     write_private_json(
-        directory / "supabase-setup-token.json", {"access_token": provider.access_token}
+        directory / "supabase-setup-token.json", supabase_cli.credential(provider)
     )
+
+
+def _authorize():
+    """Ask how oshepherd manages the Supabase account; return its client."""
+    found = supabase_cli.access_token()
+    version = supabase_cli.cli_version()
+    choices = {1: "Paste a Supabase personal access token"}
+    if found is not None:
+        choices[2] = f"Reuse the Supabase CLI's saved login token (found in {found[1]})"
+    if version is not None and version >= 3:
+        choices[3] = "Run Supabase CLI commands (the CLI keeps its own login and access)"
+    if len(choices) == 1:
+        click.echo(
+            "Tip: install Supabase CLI 3 and run `supabase login` to let oshepherd "
+            "use the Supabase CLI instead of a pasted token."
+        )
+        choice = 1
+    else:
+        click.echo("How should oshepherd manage your Supabase account?")
+        for number, label in choices.items():
+            click.echo(f"{number}. {label}")
+        choice = int(
+            click.prompt(
+                "Authorization",
+                type=click.Choice([str(number) for number in choices]),
+                default=str(max(choices)),
+            )
+        )
+    if choice == 3:
+        return supabase_cli.CliManagement()
+    if choice == 2:
+        return _management(found[0], supabase_cli.CLI_TOKEN)
+    token = click.prompt("Supabase personal access token", hide_input=True).strip()
+    return _management(token, None)
+
+
+def _management(token, source):
+    provider = SupabaseManagement(_token(token))
+    provider.token_source = source
+    return provider
+
+
+def _saved(values):
+    selected = supabase_cli.mode(values)
+    if selected == supabase_cli.CLI_COMMANDS:
+        return supabase_cli.CliManagement()
+    if selected == supabase_cli.CLI_TOKEN:
+        return _management(supabase_cli.cli_token(), selected)
+    return _management(values["access_token"], None)
 
 
 async def _create_project(provider, directory):
@@ -168,11 +218,11 @@ async def guided_existing_setup(directory, *, profile="edge_free", gateway_url=N
         if provider_file.exists()
         else directory / "supabase-setup-token.json"
     )
-    if saved_token.exists():
-        token = read_private_json(saved_token)["access_token"]
-    else:
-        token = click.prompt("Supabase personal access token", hide_input=True).strip()
-    provider = SupabaseManagement(_token(token))
+    provider = (
+        _saved(read_private_json(saved_token))
+        if saved_token.exists()
+        else _authorize()
+    )
     try:
         try:
             await provider.projects()
@@ -182,11 +232,8 @@ async def guided_existing_setup(directory, *, profile="edge_free", gateway_url=N
             click.echo(
                 "Saved authorization expired or was revoked. Reauthorize your selected Supabase account."
             )
-            token = _token(
-                click.prompt("Supabase personal access token", hide_input=True).strip()
-            )
             await provider.close()
-            provider = SupabaseManagement(token)
+            provider = _authorize()
             await provider.projects()
         database_url = None
         if resuming:

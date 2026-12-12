@@ -14,6 +14,17 @@ PROTOCOL = Path(__file__).resolve().parents[2] / "protocol" / "v1"
 CASES = json.loads((PROTOCOL / "fixtures" / "routes.json").read_text())["cases"]
 
 
+@pytest.fixture(autouse=True)
+def no_supabase_cli_login(monkeypatch):
+    # The developer's real `supabase login` must not change prompts or tokens.
+    monkeypatch.setattr(
+        "oshepherd.backends.supabase.supabase_cli.access_token", lambda: None
+    )
+    monkeypatch.setattr(
+        "oshepherd.backends.supabase.supabase_cli.cli_version", lambda: None
+    )
+
+
 @pytest.fixture
 def legacy_api(monkeypatch):
     # Refuse actual Redis construction. Exercise the production registry methods

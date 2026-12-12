@@ -18,6 +18,7 @@ from .releases import OperatorError
 class SupabaseManagement:
     def __init__(self, access_token, *, client=None):
         self.access_token = access_token
+        self.token_source = None  # supabase_cli.CLI_TOKEN when reusing the CLI login
         self.client = client or httpx.AsyncClient(timeout=10, follow_redirects=False)
         self.owns_client = client is None
 

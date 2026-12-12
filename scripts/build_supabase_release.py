@@ -51,7 +51,7 @@ def refresh():
         "private_schema": "oshepherd",
         "bucket": "oshepherd-results",
         "python": "3.12",
-        "supabase_cli": "2.116.0",
+        "supabase_cli": "3.6.0",
         "gateway": "ollama",
         "profiles": {
             "edge_free": {"sync_seconds": 135, "qualified": False},

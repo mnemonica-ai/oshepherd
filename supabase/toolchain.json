@@ -1,6 +1,6 @@
 {
   "status": "local model lifecycle passed; release qualification and disconnect gate pending",
-  "supabase_cli": "2.116.0",
+  "supabase_cli": "3.6.0",
   "deno": "1.41.0",
   "python": "3.12",
   "uv": "0.9.18",

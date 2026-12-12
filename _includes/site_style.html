@@ -58,7 +58,20 @@
   .site-footer { color: var(--shepherd-muted); }
   .aux-nav .aux-nav-list-item { font-size: .875rem; }
   .aux-nav .site-button { min-height: 44px; }
-  .aux-nav .site-button[href="https://github.com/mnemonica-ai/oshepherd"] { gap: .45rem; }
+  .aux-nav .site-button[href="https://github.com/mnemonica-ai/oshepherd"] {
+    gap: 0 .45rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    line-height: 1.2;
+  }
+  .aux-nav .site-button[href="https://github.com/mnemonica-ai/oshepherd"]::after {
+    content: "v{{ site.version }}";
+    flex-basis: 100%;
+    text-align: center;
+    font-size: .75rem;
+    font-weight: 400;
+    color: var(--shepherd-muted);
+  }
   .aux-nav .site-button[href="https://github.com/mnemonica-ai/oshepherd"]::before {
     content: "";
     flex: 0 0 1rem;

@@ -17,7 +17,7 @@ def cli(monkeypatch, tmp_path):
     (config / "config.toml").write_text(
         'project_id = "oshepherd-development"\n[api]\nport = 55321\n'
     )
-    (config / "toolchain.json").write_text('{"supabase_cli":"2.116.0"}')
+    (config / "toolchain.json").write_text('{"supabase_cli":"3.6.0"}')
     monkeypatch.setattr(local, "ROOT", tmp_path)
     monkeypatch.setattr(local, "STATE", tmp_path / ".oshepherd/local")
     monkeypatch.setenv("SUPABASE_ACCESS_TOKEN", "unrelated-cloud-token")
@@ -49,7 +49,7 @@ def cli(monkeypatch, tmp_path):
         assert kwargs["capture_output"] and kwargs["text"]
         calls.append(command)
         if command == ["supabase", "--version"]:
-            return subprocess.CompletedProcess(command, 0, "2.116.0\n", "")
+            return subprocess.CompletedProcess(command, 0, "3.6.0\n", "")
         assert command in (
             ["supabase", "start", "-x", local.EXCLUDED],
             ["supabase", "status", "--output", "json"],

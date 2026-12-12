@@ -31,6 +31,11 @@ This includes the `0.1.0rc*` candidates: they sort above `0.0.25`, so
 once without installing, use `uvx --from 'oshepherd[supabase]==0.0.25' oshepherd share`.
 Background services need an installed package, not `uvx`.
 
+To test the next release candidate, which adds the Supabase CLI login
+options to `oshepherd share`, pin it exactly:
+`uv tool install --force --python 3.12 'oshepherd[supabase]==0.0.26rc1'`.
+Because `0.1.0rc*` sorts above it, pin the version; don't rely on `--prerelease`.
+
 ### From a checkout
 
 To test unreleased changes, run from a checkout instead:
