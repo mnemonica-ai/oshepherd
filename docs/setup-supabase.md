@@ -28,7 +28,8 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
 - [Ollama](https://ollama.com/download) running, with at least one model pulled.
   oshepherd never downloads models.
 - A [Supabase](https://supabase.com) account on the Free plan, and one of three
-  ways to let oshepherd manage it:
+  ways to let oshepherd manage it (`0.0.25` offers only the first; the other two
+  need `0.0.26rc1` or this checkout):
   1. **Paste a personal access token.** Create one under **Account → Access
      Tokens** ([supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens))
      and paste it at the hidden prompt. oshepherd keeps a private copy in its
