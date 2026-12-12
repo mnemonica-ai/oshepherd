@@ -269,3 +269,36 @@ def test_resume_in_cli_token_mode_needs_the_cli_login(monkeypatch, tmp_path):
     result = CliRunner().invoke(command)
     assert isinstance(result.exception, OperatorError)
     assert "supabase_cli_login_required" in str(result.exception)
+
+
+@pytest.mark.parametrize("logged_in_again", [True, False])
+def test_expired_cli_login_asks_for_supabase_login(monkeypatch, tmp_path, logged_in_again):
+    from oshepherd.backends.supabase import provider_cli
+    from tests.contracts.test_supabase_provisioning import provider
+
+    class Expired:
+        async def projects(self):
+            raise OperatorError("provider_access_denied_reauthorize")
+
+        async def close(self):
+            pass
+
+    write_private_json(
+        tmp_path / "supabase-setup-token.json", {"authorization": "supabase-cli-token"}
+    )
+    cloud = Cloud(tmp_path)
+    command = wire_wizard(monkeypatch, cloud, tmp_path)
+    monkeypatch.setattr(
+        provider_cli,
+        "SupabaseManagement",
+        lambda token: provider(cloud) if token == "private-token" else Expired(),
+    )
+    # Saved-mode lookup, the menu's lookup, then option 2 reads the token again.
+    tokens = iter(["sbp_expired", "sbp_expired", "private-token" if logged_in_again else "sbp_expired"])
+    monkeypatch.setattr(supabase_cli, "access_token", lambda: (next(tokens), "the OS keyring"))
+    result = CliRunner().invoke(command, input="2\n" + ORG_INPUT.format(region=1))
+    assert "Run `supabase login` in another terminal" in result.output
+    if logged_in_again:
+        assert result.exit_code == 0, repr(result.exception) + result.output
+    else:
+        assert str(result.exception) == "supabase_cli_login_required_run_supabase_login"

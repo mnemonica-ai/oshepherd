@@ -96,7 +96,8 @@ def _authorize():
     if choice == 3:
         return supabase_cli.CliManagement()
     if choice == 2:
-        return _management(found[0], supabase_cli.CLI_TOKEN)
+        # Read again: the operator may have run `supabase login` meanwhile.
+        return _management(supabase_cli.cli_token(), supabase_cli.CLI_TOKEN)
     token = click.prompt("Supabase personal access token", hide_input=True).strip()
     return _management(token, None)
 
@@ -229,12 +230,29 @@ async def guided_existing_setup(directory, *, profile="edge_free", gateway_url=N
         except OperatorError as error:
             if str(error) != "provider_access_denied_reauthorize":
                 raise
-            click.echo(
-                "Saved authorization expired or was revoked. Reauthorize your selected Supabase account."
-            )
+            if provider.token_source == supabase_cli.CLI_TOKEN:
+                click.echo(
+                    "The Supabase CLI's saved login expired or was revoked. Run "
+                    "`supabase login` in another terminal before choosing option 2, "
+                    "or choose another option."
+                )
+            else:
+                click.echo(
+                    "Saved authorization expired or was revoked. Reauthorize your selected Supabase account."
+                )
             await provider.close()
             provider = _authorize()
-            await provider.projects()
+            try:
+                await provider.projects()
+            except OperatorError as error:
+                if (
+                    str(error) == "provider_access_denied_reauthorize"
+                    and provider.token_source == supabase_cli.CLI_TOKEN
+                ):
+                    raise OperatorError(
+                        "supabase_cli_login_required_run_supabase_login"
+                    ) from None
+                raise
         database_url = None
         if resuming:
             binding = read_private_json(directory / "provider-setup.json")

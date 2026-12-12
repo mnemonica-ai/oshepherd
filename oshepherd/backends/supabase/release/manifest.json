@@ -143,7 +143,7 @@
     "backends/supabase/operator.py": "577bb9d1e5715df6d7d3ee265d5d5ae09df435cdb4f4191598185626b977f360",
     "backends/supabase/operator_cli.py": "3a7782c43d9b33de4d8431a4eefee807f1276d487f1ce5034e99db1476167a61",
     "backends/supabase/private_files.py": "440d41a5fb69fdd80da324634d6b91342170b363e37ad60e391d5b3ec895db85",
-    "backends/supabase/provider_cli.py": "94ff6f8d6c3a6bf8bdb4b7da12930bfadebacf4a14c98a5d344f5de5062c800e",
+    "backends/supabase/provider_cli.py": "e0caaa9f40c974180b3e3eed92809cafef704fc1e6bd70e428b7ac7442afd4f3",
     "backends/supabase/provider_setup.py": "e63557a548c7f89ff64f610f7d9a19e71f8fc11d9a7cecdc21a08e1a7aacc59f",
     "backends/supabase/provisioning.py": "79543eeed29001b4016d81880b7803791276a83ca2d0e50f2c924dc39641e2c1",
     "backends/supabase/releases.py": "229ac18940e4230f33d27c1513b4f0d8b14152395496a8bdbaf034060f33d836",
