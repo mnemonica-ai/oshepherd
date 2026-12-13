@@ -1,15 +1,16 @@
 # Supabase primary broker
 
-Updated November 22, 2026. This index groups the accepted design and acceptance
-specifications. Supabase is implemented as the primary onboarding path; Redis
-remains supported with its existing low-level CLI defaults. The candidate is
-experimental and unpublished.
+Updated December 12, 2026. This index groups the accepted design and acceptance
+specifications. Supabase is the primary onboarding path and shipped for the first
+time in `0.0.25` on PyPI (December 6, 2026), after the `0.1.0rc1`–`rc3`
+candidates. Redis remains supported with its existing low-level CLI defaults.
+The Edge profile stays `qualified: false` until the open gates below close.
 
 Start at the [documentation index](../../README.md) for user instructions. The
 [progress ledger](progress.md) owns dated results, including successful manual
 local/cloud use, remote-client onboarding and worker logging. The
-[next-steps plan](next-steps.md) owns remaining acceptance work. Historical Edge
-CPU-limit and disconnect findings remain open until their specific checks pass.
+[next-steps plan](next-steps.md) owns remaining acceptance work. The Edge
+disconnect finding remains open until its strict check passes.
 
 ## Decisions
 
@@ -25,7 +26,11 @@ CPU-limit and disconnect findings remain open until their specific checks pass.
   status/result/download flow.
 - Prioritize local CLI usability and private worker invitations. Keep cloud
   readiness, connected-worker readiness and real inference separately verified.
-- Defer public publication, API expansion and hosted browser onboarding.
+- Let operators choose how oshepherd manages Supabase: a pasted personal access
+  token, the Supabase CLI's saved token, or Supabase CLI commands, so access can
+  stay under the CLI's own login and controls.
+- Defer API expansion and hosted browser onboarding. Publication happened with
+  `0.0.25`.
 
 ## Reading order
 
@@ -46,9 +51,10 @@ CPU-limit and disconnect findings remain open until their specific checks pass.
 
 ## What still prevents qualification?
 
-The known Edge disconnect failure, incomplete fresh hosted/onboarding matrix
-and wider performance/resource/cost evidence remain blockers. See
-[next steps](next-steps.md) for concrete acceptance criteria. Local success and
-bounded historical hosted tests must not be presented as full qualification.
+The known Edge disconnect failure, the rest of the hosted lifecycle matrix
+(resume, rotation, revocation, upgrades) and wider performance/resource/cost
+evidence remain blockers. See [next steps](next-steps.md) for concrete
+acceptance criteria. The `0.0.25` release, local runs and the user-reported
+two-machine hosted installation must not be presented as full qualification.
 
 [All plans](../index.md)

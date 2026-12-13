@@ -1,9 +1,9 @@
 # Supabase progress ledger
 
-Updated November 22, 2026. This ledger summarizes the Supabase evidence retained
-on this branch. Supabase is now the primary documented broker; Redis remains
-available with its existing CLI defaults. The candidate is unpublished and not
-production-qualified. PyPI publication is outside the current milestone.
+Updated December 12, 2026. This ledger summarizes the retained Supabase
+evidence. Supabase is the primary documented broker and shipped in `0.0.25` on
+PyPI; Redis remains available with its existing CLI defaults. The Edge profile is
+not production-qualified (`qualified: false`).
 
 ## Current implementation
 
@@ -11,13 +11,87 @@ production-qualified. PyPI publication is outside the current milestone.
 | --- | --- | --- |
 | Broker | Postgres jobs, leases/generations, bounded output, Auth worker identities, private Storage results and cleanup | Wider cost/resource qualification |
 | Gateway | Edge routes for the existing Redis endpoint set; optional persistent FastAPI with Supabase | Reliable reader-disconnect cancellation through Edge |
-| Local setup | Fresh Docker stack, CLI configure/install/create-owner, repeat installation and real SDK inference | Physical second-machine networking |
-| Worker onboarding | `share`, private `invite`, `join`, session refresh/restart, capability discovery | Full fresh hosted-project and physical second-machine acceptance |
+| Local setup | Fresh Docker stack, CLI configure/install/create-owner, repeat installation and real SDK inference | Joined-worker stage fails on the Edge CPU limit |
+| Worker onboarding | `share`, private `invite`, `join`, session refresh/restart, every installed model shared and routed by name; user-reported hosted two-machine use | Hosted lifecycle matrix |
 | Client onboarding | Named application keys, private export, local registry, independent revocation; user-reported remote-client success | Broader hosted lifecycle qualification |
-| Hosted setup | Organization/project create/select, Management SQL, owned Edge deployment and recovery | Latest complete wizard against a fresh hosted project |
+| Hosted setup | Organization/project create/select, Management SQL, owned Edge deployment and recovery; authorization by pasted token, the CLI's saved token or Supabase CLI commands | Resume, rotation, revocation and upgrade on a fresh hosted project |
 | Operations | Doctor, migrations, rotation, worker revocation, disablement, maintenance, user services, console/private rotating worker logs | Full hosted upgrade/resource matrix |
-| Packaging | Hash-verified wheel assets and local candidate verification | Public distribution deferred |
+| Packaging | Hash-verified wheel assets; `0.1.0rc1`–`rc3` candidates and `0.0.25` on PyPI | — |
 | Browser installer | Local OAuth/control service and fault tests | Hosted OAuth/callback/installer acceptance |
+
+## December 12 local rerun on 0.0.25
+
+A fresh `scripts.supabase_local_acceptance` run with `--decision-model tev1:4b`
+on the `0.0.25` source (Supabase CLI 2.116.0) passed installation, repeat
+installation and all 13 first-worker checks, including System One and async
+jobs. On the joined worker, the first `generate` returned HTTP 546
+`WORKER_LIMIT`. The Edge log records `CPU time soft limit reached` and then
+`CPU time hard limit reached` on one isolate, followed by supervisor cancellation.
+Cleanup passed. The private report is
+`.oshepherd/local/acceptance-0.0.25-20261212/report.json`.
+
+This repeats the November 15 failure, so the model-routing changes did not cause
+it. A third run the same day on Supabase CLI 3.6.0 (Edge runtime v1.81.0) gave
+the same result: the stack, installation and first worker passed, the joined
+worker hit `CPU time soft limit` then `hard limit`, and cleanup passed. CLI 3 is
+otherwise compatible with the local runner. Report:
+`.oshepherd/local/acceptance-cli3-20261212/report.json`. The local CLI creates the worker with `forceCreate: false`,
+`cpuTimeSoftLimitMs: 1000`, `cpuTimeHardLimitMs: 2000` and `policy =
+"per_worker"`. Supabase's hosted limits page also counts CPU "per worker". A
+plain-Deno measurement of the gateway (mock PostgREST, 250 ms polling) gave about
+2 ms of process CPU per poll. That doesn't account for the roughly 1 second the
+joined stage used in 5 seconds; see [next steps](next-steps.md#known-issue-edge-cpu-limit-546-worker_limit).
+
+## December 12 Supabase authorization modes
+
+`oshepherd share` offers three ways to manage the Supabase account:
+
+1. **Pasted token** (unchanged): `edge-provider.json` keeps
+   `{"organization_id", "access_token"}`.
+2. **Supabase CLI's saved token:** read the way the CLI does
+   (`SUPABASE_ACCESS_TOKEN`, then the OS keyring entry with service `Supabase CLI`
+   and account = profile, default `supabase`, then
+   `<SUPABASE_HOME or ~/.supabase>/access-token`), then direct HTTPS.
+3. **Supabase CLI commands** (CLI 3+): every Management call becomes a
+   `supabase` command (`orgs`, `projects`, `functions`, `secrets`, `db query`,
+   `config pull`) with `--output-format json --agent no`, plus `--yes` for hosted
+   changes that oshepherd already confirmed. oshepherd never sees a token.
+
+Modes 2 and 3 save `{"organization_id", "authorization": "supabase-cli-token" |
+"supabase-cli-commands"}` and resolve the login on every use, so `supabase
+logout` ends oshepherd's access. Gaps in mode 3: no billing-plan command (the
+operator confirms Free), a fixed region list, the database password passed to
+`projects create` as an argument, and no bundle-only deploy. The Edge deployment
+therefore records the bundle hash from `functions list` after deploying, and
+adoption of an existing function needs mode 1 or 2. Secrets and SQL go through
+private temporary files, never arguments. The CLI's v3 JSON wraps lists
+(`{"projects": [...], "message": ...}`) and errors
+(`{"_tag": "Error", "error": {"code", "message"}}`); oshepherd never echoes
+either. The local CLI was upgraded to 3.6.0 for this work, and the pinned
+toolchain moved from 2.116.0 to 3.6.0.
+
+Hosted check, December 12: `oshepherd share --check` in mode 3 created a new
+Free project in `sa-east-1`, installed the schema through `db query`, deployed
+the gateway through `functions deploy` with secrets set from a private env file,
+connected a worker and verified real `gemma:2b` inference through Edge. A restart
+reused the saved mode without prompts and did not redeploy (function version 1).
+The first run stopped after creation with
+`creation_outcome_unresolved_retry_later_without_new_state`: the new project was
+not yet listed when setup checked. Rerunning with the same state directory
+resumed correctly. This race exists in every mode; setup asks for the retry.
+Mode 2's real Keychain read has not been run.
+
+## December 6 release 0.0.25
+
+`0.0.25` is the first stable PyPI release with Supabase support, after the
+`0.1.0rc1`–`rc3` candidates. Changes since November 22: workers share every
+installed model and jobs route by model name; a job whose model left Ollama is
+requeued; worker responses omit null fields like Ollama does; CLI `--version`.
+The release commit records a verified-wheel check against a fresh local stack:
+`share`, `invite`, `join`, `client create` and `client list`, two Ollama servers
+with one model each, `/api/tags` listing both, and `/api/chat` routed to the right
+worker as JSON and as a stream through the `ollama` client. A wrong key returned
+401. The user also reports a real hosted installation with two machines.
 
 ## November 22 manual walkthrough feedback
 
@@ -178,6 +252,9 @@ Counts are snapshots of their respective source revisions, not cumulative totals
 | November 15 Supabase-focused branch cleanup | 545 offline Python tests pass after removing the separate hosting adapter's tests; Edge and Redis contract coverage retained |
 | November 22 named clients (`0f2633e`) | 551 offline Python tests pass; user reports successful remote-client onboarding |
 | November 22 worker logs (`3e25ccf`) | 572 offline Python tests pass; user reports successful manual use |
+| December 6 `0.0.25` release | Verified wheel, two-worker model routing on a fresh local stack; user-reported hosted two-machine installation |
+| December 12 real-model fresh-stack rerun | First worker 13/13 with System One; joined worker 546 on the Edge CPU limit; cleanup passed |
+| December 12 Supabase authorization modes | 589 offline Python tests pass |
 
 ## Open qualification gates
 
@@ -187,7 +264,8 @@ correctly refused to overwrite the completed terminal state. Keep the strict
 regression and `qualified: false`. The persistent Python gateway's working
 socket cancellation is separate evidence.
 
-Fresh hosted wizard acceptance, physical second-machine onboarding, broader
-performance/resource/cost bounds, complete upgrade scenarios and hosted OAuth
-remain open. API expansion beyond the existing Redis endpoint set and public
-publication are deferred. Follow [next steps](next-steps.md).
+The Edge CPU limit fails the joined-worker stage of the local acceptance run,
+and hosted Edge counts CPU per worker too. The hosted lifecycle matrix (resume,
+rotation, revocation, upgrades), broader performance/resource/cost bounds and
+hosted OAuth remain open. API expansion beyond the existing Redis endpoint set
+is deferred. Follow [next steps](next-steps.md).

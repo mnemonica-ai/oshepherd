@@ -3,6 +3,7 @@
 from pathlib import Path
 from uuid import UUID, uuid4
 
+from . import supabase_cli
 from .operator import Installation, Operator, OperatorConfig, installation_lock
 from .private_files import read_private_json, write_private_json
 from .releases import OperatorError, database_environment
@@ -81,7 +82,7 @@ async def prepare_existing_project(
     connection = private_configuration(config)
     provider_values = {
         "organization_id": organization_id,
-        "access_token": provider.access_token,
+        **supabase_cli.credential(provider),
     }
     with installation_lock(directory) as directory:
         binding_file = directory / "provider-setup.json"
@@ -122,11 +123,12 @@ async def prepare_existing_project(
             saved = read_private_json(path)
             if (
                 not isinstance(saved, dict)
-                or set(saved) != {"organization_id", "access_token"}
-                or saved["organization_id"] != organization_id
+                or set(saved) - {"organization_id"}
+                not in ({"access_token"}, {"authorization"})
+                or saved.get("organization_id") != organization_id
             ):
                 raise OperatorError("provider_setup_configuration_changed")
-        # A freshly authorized PAT may replace an expired/revoked PAT, only after
+        # A fresh authorization (PAT or CLI login) may replace an expired one, only after
         # provider discovery and all binding/configuration checks above succeed.
         write_private_json(directory / "connection.json", connection)
         write_private_json(directory / "edge-provider.json", provider_values)

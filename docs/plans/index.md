@@ -2,7 +2,7 @@
 
 | Plan | Scope | Status |
 | --- | --- | --- |
-| [Supabase primary broker](supabase/index.md) | Edge gateway, optional FastAPI gateway, workers, clients, installation and operations | Implemented experimental candidate; remaining qualification tracked in the progress ledger |
+| [Supabase primary broker](supabase/index.md) | Edge gateway, optional FastAPI gateway, workers, clients, installation and operations | Released in `0.0.25` (December 6, 2026); open qualification gates tracked in the progress ledger |
 
 These documents contain design decisions and acceptance criteria. Start with the
 [documentation index](../README.md) for user guides. Supabase is the primary

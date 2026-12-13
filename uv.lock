@@ -1060,7 +1060,7 @@ wheels = [
 
 [[package]]
 name = "oshepherd"
-version = "0.0.25"
+version = "0.0.26rc1"
 source = { editable = "." }
 dependencies = [
     { name = "amqp" },

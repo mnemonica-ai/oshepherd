@@ -2,6 +2,7 @@
 
 from pathlib import Path, PurePosixPath
 import subprocess
+import tomllib
 
 import yaml
 
@@ -55,3 +56,9 @@ def test_pages_publishes_only_allowlisted_files():
                 continue
         unexpected.append(name)
     assert not unexpected, f"Add explicit Pages exclusions for: {unexpected}"
+
+
+def test_site_version_matches_package():
+    config = yaml.safe_load((ROOT / "_config.yml").read_text())
+    package = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    assert str(config["version"]) == package["version"]

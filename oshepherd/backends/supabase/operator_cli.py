@@ -401,7 +401,7 @@ def installer_work(config_file, once):
     "--provider-file",
     type=click.Path(exists=True, path_type=Path),
     required=True,
-    help="Private JSON with organization_id and Management access_token.",
+    help="Private JSON with organization_id and a Management access_token or authorization mode.",
 )
 @click.option(
     "--adopt-existing",
@@ -414,16 +414,14 @@ def deploy_edge(connection_file, state_dir, provider_file, adopt_existing):
 
     async def deploy():
         from .edge_deployment import EdgeDeployment
-        from .management import SupabaseManagement
         from .operator import OperatorConfig
         from .private_files import read_private_json
+        from .supabase_cli import management
 
         values = read_private_json(provider_file)
-        if set(values) != {"organization_id", "access_token"} or not all(
-            isinstance(value, str) and value for value in values.values()
-        ):
+        provider = management(values)
+        if "organization_id" not in values:
             raise OperatorError("invalid_provider_configuration")
-        provider = SupabaseManagement(values["access_token"])
         deployment = EdgeDeployment(
             provider,
             OperatorConfig.load(connection_file),
@@ -457,12 +455,12 @@ def plan_edge_removal(connection_file, state_dir, provider_file):
 
     async def plan():
         from .edge_deployment import EdgeDeployment
-        from .management import SupabaseManagement
         from .operator import OperatorConfig
         from .private_files import read_private_json
+        from .supabase_cli import management
 
         values = read_private_json(provider_file)
-        provider = SupabaseManagement(values["access_token"])
+        provider = management(values)
         deployment = EdgeDeployment(
             provider,
             OperatorConfig.load(connection_file),

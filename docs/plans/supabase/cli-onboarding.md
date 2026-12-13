@@ -58,7 +58,7 @@ walkthrough manages the Docker test environment separately.
 Browser-based authentication is planned as a later improvement to `share`.
 Choose a supported login integration or OAuth flow, keep manual-token support
 for headless use, and validate consent, recovery and credential lifecycle before
-advertising it. See the [follow-up plan](next-steps.md#later-optional-browser-onboarding-and-distribution).
+advertising it. See the [follow-up plan](next-steps.md#deferred-browser-onboarding).
 
 ## Journey and readiness
 
@@ -138,8 +138,9 @@ share and joined-worker state on macOS/Linux.
 
 The [distribution workflow](experiments/distribution.md) builds and verifies
 candidate artifacts and gates explicit experimental publication on prerelease
-versions, exact hashes and the protected PyPI environment. `0.1.0rc1` is
-published to PyPI as an experimental release candidate. Service-manager operation has local evidence on macOS and containerized
+versions, exact hashes and the protected PyPI environment. `0.1.0rc1`–`rc3`
+were published to PyPI as release candidates, and `0.0.25` (December 6, 2026)
+is the first stable release with Supabase support. Service-manager operation has local evidence on macOS and containerized
 Linux systemd. Fresh hosted creation and clean-machine published-package acceptance
 still require their own evidence; validation is recorded in the ledger. Hosted
 cancellation remains unqualified.

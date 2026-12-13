@@ -15,7 +15,7 @@ but the latest branch-cleanup reruns hit Edge CPU limits on the joined worker
 
 ## Requirements
 
-- Docker running, uv, PostgreSQL's `psql`, and Supabase CLI **2.116.0**.
+- Docker running, uv, PostgreSQL's `psql`, and Supabase CLI **3.6.0**.
 - Ollama installed. If its default server is already running, it is reused;
   otherwise the harness starts and later stops its own server.
 - Installed models: `llama3.2:3b` and `embeddinggemma:latest`, or explicitly chosen
@@ -154,10 +154,10 @@ uv run --locked python -m scripts.supabase_local_acceptance \
   --decision-model tev1:4b
 ```
 
-A later Supabase-focused branch rerun hit the Edge runtime CPU limit during
-System One on the joined server and returned 503; the first-worker check passed
-and cleanup succeeded. The earlier successful runs do not qualify the full
-resource envelope. See the [ledger](plans/supabase/progress.md#branch-cleanup-follow-up).
+Reruns on November 15 and on `0.0.25` (December 12) hit the Edge runtime CPU
+limit on the joined server (503 or 546 `WORKER_LIMIT`); the first-worker checks
+passed and cleanup succeeded. The earlier successful runs do not qualify the full
+resource envelope. See the [ledger](plans/supabase/progress.md#december-12-local-rerun-on-0025).
 
 Without that flag, the report's check list does not claim real System One
 inference. The separate SDK integration test exercises that route through real

@@ -291,3 +291,33 @@ def test_provider_never_follows_redirect_to_receive_admin_credentials():
         assert len(requests) == 1 and requests[0].url.host == "api.supabase.com"
 
     asyncio.run(run())
+
+
+def test_cli_commands_deploy_without_bundle_only_and_skip_verified_repeats(tmp_path):
+    async def run():
+        cloud, cfg, state, provider, gateway, deployment = setup(tmp_path)
+        deployment.provider.bundles = False  # as supabase_cli.CliManagement
+        async with provider, gateway:
+            result = await deployment.deploy()
+            assert result["gateway_verified"] and cloud.function["name"] == "ollama"
+            # Secrets and one deployment; no bundle-only request.
+            assert [m for m, _ in cloud.mutations] == ["POST", "POST"]
+            receipt = json.loads(deployment.receipt_file.read_text())
+            assert receipt["bundle_sha256"] == BUNDLE
+            await deployment.deploy()
+            assert cloud.deploys == 1 and len(cloud.mutations) == 2
+
+    asyncio.run(run())
+
+
+def test_cli_commands_refuse_adoption_they_cannot_verify(tmp_path):
+    async def run():
+        cloud, cfg, state, provider, gateway, deployment = setup(tmp_path)
+        deployment.provider.bundles = False
+        cloud.function = {"id": "x", "name": "ollama", "slug": "ollama"}
+        async with provider, gateway:
+            with pytest.raises(OperatorError, match="edge_adoption_requires_access_token"):
+                await deployment.deploy(adopt_existing=True)
+            assert not cloud.mutations
+
+    asyncio.run(run())

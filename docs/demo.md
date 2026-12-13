@@ -68,9 +68,11 @@ ollama pull gemma:2b         # on B
 
 ### 2. Create the hosted installation on A
 
-Create a Supabase personal access token first. See
-[Cloud walkthrough, step 1](supabase-cloud-walkthrough.md#1-create-an-organization-and-access-token).
-Paste the token at the hidden prompt, then choose **Create a new Supabase project**.
+Run `supabase login` first, or create a Supabase personal access token. See
+[Cloud walkthrough, step 1](supabase-cloud-walkthrough.md#1-create-an-organization-and-authorize-oshepherd).
+Choose how oshepherd manages Supabase (paste a token, reuse the CLI's token, or
+run CLI commands), then choose
+**Create a new Supabase project**.
 
 ```sh
 oshepherd share --state-dir .oshepherd/cloud/first-run \

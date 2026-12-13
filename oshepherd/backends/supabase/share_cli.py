@@ -12,16 +12,12 @@ async def deploy_selected(operator, provider_file):
     from .releases import OperatorError
 
     from .edge_deployment import EdgeDeployment
-    from .management import SupabaseManagement
+    from .supabase_cli import management
 
     values = read_private_json(provider_file)
-    if (
-        not isinstance(values, dict)
-        or set(values) != {"organization_id", "access_token"}
-        or not all(isinstance(value, str) and value for value in values.values())
-    ):
+    provider = management(values)
+    if "organization_id" not in values:
         raise OperatorError("invalid_provider_configuration")
-    provider = SupabaseManagement(values["access_token"])
     deployment = None
     try:
         deployment = EdgeDeployment(
@@ -235,17 +231,14 @@ def share(
             if config.database_url is None and (
                 state is None or state.stage != "configured"
             ):
-                from .management_database import ManagementDatabase
-
                 path = sql_provider or state_dir / "edge-provider.json"
                 if not path.exists():
                     raise OperatorError(
                         "supabase_management_authorization_required_for_setup"
                     )
-                values = read_private_json(path)
-                database = ManagementDatabase(
-                    config, values["access_token"], values["organization_id"]
-                )
+                from .supabase_cli import database as management_database
+
+                database = management_database(config, read_private_json(path))
             click.echo(
                 "Experimental hosting: disconnect cancellation remains unqualified."
             )

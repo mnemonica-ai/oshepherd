@@ -1,10 +1,10 @@
 # Supabase development handoff
 
-Updated November 22, 2026. Work on branch `supabase`. Use the
+Updated December 12, 2026. Work on `main`. Use the
 [documentation index](../../README.md) for user instructions, the
 [progress ledger](progress.md) for dated results, and [next steps](next-steps.md)
-for remaining work. Supabase is primary; Redis is supported. The candidate is
-experimental and unpublished.
+for remaining work. Supabase is primary and released in `0.0.25`; Redis is
+supported. The Edge profile is still `qualified: false`.
 
 ## Start here
 
@@ -63,10 +63,13 @@ and hosted runs are dated separately in the ledger. Do not reuse a historical
 pass as acceptance for a new source revision, or interpret a manual smoke test
 as completion of the full matrix.
 
-The [remaining plan](next-steps.md) covers Edge CPU limits and cancellation,
-physical second-machine validation, hosted lifecycle coverage and resource/cost
-measurements. Public distribution and hosted browser authentication are later
-work. Test locally built wheels using [candidate installation](../../install.md#install-the-010rc1-candidate).
+The [remaining plan](next-steps.md) covers cancellation, hosted lifecycle
+coverage and resource/cost measurements. Hosted browser authentication is later
+work. Test locally built wheels [from a checkout](../../install.md#from-a-checkout).
+
+When a change touches any Python file under `oshepherd/`, refresh the release
+manifest's hashes with `uv run --locked python -m scripts.build_supabase_release`,
+or the release contract tests fail with `release_hash_mismatch`.
 
 ## Protocol contracts to preserve and audit
 
