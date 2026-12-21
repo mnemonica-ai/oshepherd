@@ -70,7 +70,7 @@ useful. Delete the directories that exist on this machine:
 | Path | Created by |
 | --- | --- |
 | `~/.local/state/oshepherd/` | Default `share` and `join` state, and service records under `services/` |
-| `$XDG_STATE_HOME/oshepherd/` | The same, when `XDG_STATE_HOME` is set |
+| `$XDG_STATE_HOME/oshepherd/` | Default `share` and `join` state when `XDG_STATE_HOME` is set; service records stay under `~/.local/state` |
 | `.oshepherd/` in the directory you ran the walkthroughs from | Walkthrough state such as `.oshepherd/cloud/first-run` |
 | Any other `--state-dir` you passed | That installation's state |
 

@@ -37,12 +37,14 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
   2. **Reuse the Supabase CLI's saved token.** Run `supabase login` once.
      oshepherd reads the token the same way the CLI finds it:
      `SUPABASE_ACCESS_TOKEN`, then the OS keyring (macOS Keychain, Linux Secret
-     Service), then `~/.supabase/access-token`. macOS may ask once to allow
-     access to the "Supabase CLI" Keychain item.
+     Service), then `~/.supabase/access-token`. On Linux, reading the keyring
+     needs `secret-tool` (in Debian and Ubuntu, the `libsecret-tools` package).
+     macOS may ask once to allow access to the "Supabase CLI" Keychain item.
   3. **Run Supabase CLI commands (recommended with Supabase CLI 3).**
      [Install the CLI as a global command](install.md#install-the-supabase-cli-optional),
-     not through `pnpm` or `npx`, and run `supabase login` once. oshepherd runs `supabase` commands and never sees a
-     token, so access stays under the CLI's own login and controls.
+     not through `pnpm` or `npx`, and run `supabase login` once. oshepherd runs
+     `supabase` commands and never sees a token, so access stays under the
+     CLI's own login and controls.
 
   Modes 2 and 3 save only the choice, so `supabase logout` also ends
   oshepherd's access. A finished installation restarts without any of them, so

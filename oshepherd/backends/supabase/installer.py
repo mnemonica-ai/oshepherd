@@ -714,7 +714,7 @@ INSTALLER_HTML = """<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Oshepherd setup</title><script src="/installer.js" defer></script>
 <body><main><h1>Oshepherd setup</h1><p>Experimental Supabase Edge installation.
-Use a dedicated Free project. No paid upgrades or model downloads.</p>
+Use a dedicated project. No paid upgrades or model downloads.</p>
 <form id="login"><label>Operator access code <input name="secret" type="password" required autocomplete="off"></label><button>Sign in</button></form>
 <button id="connect" hidden>Connect Supabase</button>
 <form id="setup" hidden><label>Project <select name="project" required></select></label>

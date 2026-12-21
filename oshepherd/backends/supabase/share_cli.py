@@ -163,7 +163,7 @@ def share(
     """Share local Ollama through an experimental Supabase installation.
 
     Keep this command running to serve requests and clean up retained Storage.
-    Create or select a Free Supabase project. Credentials
+    Create or select a Supabase project. Credentials
     are requested privately; setup requires no database password or provider CLI.
     """
     from .client import RpcError

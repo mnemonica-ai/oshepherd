@@ -29,7 +29,8 @@ step 1 need `0.0.26rc1` or this checkout; `0.0.25` asks only for a token.
    2. **Reuse the Supabase CLI's saved token.** Run `supabase login` and finish
       the browser sign-in. oshepherd finds the token the way the CLI does:
       `SUPABASE_ACCESS_TOKEN`, the OS keyring, then `~/.supabase/access-token`.
-      Windows needs `SUPABASE_ACCESS_TOKEN`.
+      On Linux, the keyring needs `secret-tool`. Windows needs
+      `SUPABASE_ACCESS_TOKEN`.
    3. **Run Supabase CLI commands.** Install
       [Supabase CLI 3 as a global command](install.md#install-the-supabase-cli-optional)
       and run `supabase login`. oshepherd runs `supabase` commands and never
@@ -106,7 +107,7 @@ Follow the prompts:
    oshepherd can't use is marked `(disabled: <reason>)`. When only option 1 is
    available you go straight to the hidden token prompt.
 2. At **Project number**, choose **0 — Create a new Supabase project**.
-3. Select the organization you created in step 1.
+3. Select the organization you chose in step 1.
 4. Choose a nearby region from the offered list and name the project
    `oshepherd-cloud-test`.
 5. Review and authorize the exact project name, including its recovery suffix.
