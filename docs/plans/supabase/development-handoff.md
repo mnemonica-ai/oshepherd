@@ -19,6 +19,12 @@ installed models. The [manual local walkthrough](../../supabase-walkthrough.md)
 is the path for a persistent database with Studio. Neither workflow requires
 publication. Do not reset unrelated containers or edit applied migrations.
 
+After changing streamed output in the worker or gateways, run the streaming
+checks against the local stack. Without the model variable, the real-model
+speed check is skipped:
+`OSHEPHERD_REAL_OLLAMA_MODEL=llama3.2:3b uv run --locked pytest -s tests/integration/supabase/test_stream_benchmark.py`.
+See the [streaming latency plan](streaming-latency.md).
+
 ## Source map
 
 | Area | Location |
