@@ -27,7 +27,7 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
   [Install with Supabase support](install.md#install-with-supabase-support).
 - [Ollama](https://ollama.com/download) running, with at least one model pulled.
   oshepherd never downloads models.
-- A [Supabase](https://supabase.com) account on the Free plan, and one of three
+- A [Supabase](https://supabase.com) account, and one of three
   ways to let oshepherd manage it (`0.0.25` offers only the first; the other two
   need `0.0.26rc1` or this checkout):
   1. **Paste a personal access token.** Create one under **Account → Access
@@ -39,8 +39,9 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
      `SUPABASE_ACCESS_TOKEN`, then the OS keyring (macOS Keychain, Linux Secret
      Service), then `~/.supabase/access-token`. macOS may ask once to allow
      access to the "Supabase CLI" Keychain item.
-  3. **Run Supabase CLI commands (recommended with Supabase CLI 3).** Run
-     `supabase login` once. oshepherd runs `supabase` commands and never sees a
+  3. **Run Supabase CLI commands (recommended with Supabase CLI 3).**
+     [Install the CLI as a global command](install.md#install-the-supabase-cli-optional),
+     not through `pnpm` or `npx`, and run `supabase login` once. oshepherd runs `supabase` commands and never sees a
      token, so access stays under the CLI's own login and controls.
 
   Modes 2 and 3 save only the choice, so `supabase logout` also ends
@@ -49,6 +50,10 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
   authorization, you are asked again.
 
 No database password, `psql` or hand-written config file is needed.
+
+Supabase's Free plan works too. It has lower limits, for example on how long a
+request can run and how many projects you can have; see
+[Supabase pricing](https://supabase.com/pricing).
 
 ### Moving from a local Docker test
 
@@ -79,17 +84,16 @@ The command walks you through setup:
    first test request uses the smallest one that can generate text; pass
    `--model <name>` to test with another. Nothing is downloaded.
 2. **Authorize Supabase.** Choose **1** to paste a token, **2** to reuse the
-   Supabase CLI's saved token, or **3** to run Supabase CLI commands. Options 2
-   and 3 appear only when oshepherd finds a CLI login or Supabase CLI 3.
+   Supabase CLI's saved token, or **3** to run Supabase CLI commands. All three
+   are listed; an option oshepherd can't use shows the reason, such as
+   `(disabled: no secret-tool available)`.
 3. **Choose a project.** Select an existing one, or create one in an existing or
    new organization. To create one, give it a name and pick a region. Review the
    exact resource name before you confirm; it ends in a unique suffix used for
    recovery. The database password is generated and stored for you.
-4. **Confirm the Free plan.** oshepherd rejects a paid plan. If Supabase doesn't
-   report the plan, check it in the dashboard and confirm at the prompt.
-5. **Authorize setup** on the selected project. oshepherd installs its database
+4. **Authorize setup** on the selected project. oshepherd installs its database
    schema and Edge Function and creates an owner identity for you.
-6. **Wait for the readiness messages.** They are, in order: cloud ready, worker
+5. **Wait for the readiness messages.** They are, in order: cloud ready, worker
    connected, storage cleanup active, and inference verified. That last message
    shows your endpoint and the path of a private client file:
 
@@ -98,7 +102,7 @@ The command walks you through setup:
    Private client configuration: ~/.local/state/oshepherd/share/client.json
    ```
 
-7. **Leave the terminal open.** This process is the worker, and it also cleans up
+6. **Leave the terminal open.** This process is the worker, and it also cleans up
    stored results. Ctrl-C stops both, but leaves your cloud resources and other
    workers in place.
 

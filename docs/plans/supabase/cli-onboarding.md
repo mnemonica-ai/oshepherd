@@ -69,8 +69,9 @@ advertising it. See the [follow-up plan](next-steps.md#deferred-browser-onboardi
    Authenticate providers locally with hidden credentials or a verified supported
    login flow. A hosted OAuth application is not a CLI milestone prerequisite.
 3. Show the organization/team, project, region, profile and proposed changes. Require
-   deliberate selection before writes; honor Free-plan-only operation and never
-   silently upgrade billing. Preserve unrelated resources and reject collisions.
+   deliberate selection before writes; work on any plan, including Free, and never
+   change billing (decided December 19, 2026; the earlier Free-only check was
+   removed). Preserve unrelated resources and reject collisions.
 4. Provision project services, migrations, private Storage, cleanup, owner and gateway
    through the shared versioned engine. Persist operation identity before writes;
    reconcile uncertain outcomes instead of duplicating resources on retries.

@@ -48,7 +48,8 @@ Once an installation is running, follow the [worker onboarding walkthrough](docs
 to add an Ollama server and [watch its logs](docs/supabase-worker-walkthrough.md#watch-worker-logs),
 the [client onboarding walkthrough](docs/supabase-client-walkthrough.md)
 to give a script its own credentials, or the [operations guide](docs/setup-supabase.md)
-to run in the background, restart or disable an installation.
+to run in the background, restart or disable an installation. To remove it, or
+to start from scratch, see [uninstall](docs/uninstall.md).
 
 Supabase support is experimental and published in `0.0.25`:
 `uv tool install --python 3.12 'oshepherd[supabase]==0.0.25'`. See the

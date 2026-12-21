@@ -16,6 +16,7 @@ see [installation](install.md).
 | Give a script its own inference key | [Client onboarding: create/list/revoke](supabase-client-walkthrough.md) |
 | View and follow worker logs | [Worker logs](supabase-worker-walkthrough.md#watch-worker-logs) |
 | Restart, install a background service, or disable an installation | [Operations reference](setup-supabase.md) |
+| Remove an installation or start from scratch | [Uninstall](uninstall.md) |
 | Use the Redis backend | [Redis setup](setup-redis.md) |
 
 An operator manages an installation. A worker executes jobs through its local

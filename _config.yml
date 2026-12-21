@@ -73,6 +73,10 @@ defaults:
     values:
       nav_order: 8
   - scope:
+      path: docs/uninstall.md
+    values:
+      nav_order: 8.5
+  - scope:
       path: docs/setup-redis.md
     values:
       nav_order: 9

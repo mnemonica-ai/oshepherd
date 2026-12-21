@@ -36,6 +36,29 @@ options to `oshepherd share`, pin it exactly:
 `uv tool install --force --python 3.12 'oshepherd[supabase]==0.0.26rc1'`.
 Because `0.1.0rc*` sorts above it, pin the version; don't rely on `--prerelease`.
 
+### Install the Supabase CLI (optional)
+
+`oshepherd share` can use the Supabase CLI instead of a pasted token. oshepherd
+runs the `supabase` command it finds on your `PATH`. A CLI installed inside a
+project with `npm`, `pnpm` or `npx` is not on your `PATH`, so oshepherd does not
+find it. Install it as a global command instead:
+
+```sh
+# macOS
+brew install supabase/tap/supabase
+
+# Linux: replace amd64 with arm64 if `uname -m` prints aarch64
+curl -fsSL https://github.com/supabase/cli/releases/latest/download/supabase_linux_amd64.tar.gz \
+  | tar -xz -C ~/.local/bin supabase
+```
+
+Then check that it works and log in once:
+
+```sh
+supabase --version   # 3.x
+supabase login
+```
+
 ### From a checkout
 
 To test unreleased changes, run from a checkout instead:
