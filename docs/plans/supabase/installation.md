@@ -14,7 +14,7 @@ legacy option with its existing CLI defaults. No Redis service is required for
 the Supabase workflow.
 
 `oshepherd share` creates or selects an organization/project, obtains private
-provider credentials, checks the selected Free plan, installs the schema through
+provider credentials, installs the schema through
 the Management API, deploys Edge, enrolls a worker and verifies real inference.
 Cloud readiness, worker readiness and successful inference are separate events.
 Setup does not download models. A durable private journal reconciles ambiguous

@@ -56,8 +56,6 @@ class Provider:
             return httpx.Response(
                 200, json=[{"id": ORG, "slug": ORG, "name": "My Free org"}]
             )
-        if request.url.path == "/v1/organizations/" + ORG:
-            return httpx.Response(200, json={"id": ORG, "plan": "free"})
         if request.url.path == "/v1/projects":
             return httpx.Response(
                 200,

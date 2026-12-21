@@ -1,6 +1,6 @@
 # Supabase progress ledger
 
-Updated December 12, 2026. This ledger summarizes the retained Supabase
+Updated December 21, 2026. This ledger summarizes the retained Supabase
 evidence. Supabase is the primary documented broker and shipped in `0.0.25` on
 PyPI; Redis remains available with its existing CLI defaults. The Edge profile is
 not production-qualified (`qualified: false`).
