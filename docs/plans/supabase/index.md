@@ -45,6 +45,7 @@ disconnect finding remains open until its strict check passes.
 | [CLI onboarding](cli-onboarding.md) | Share/join design and implementation slices |
 | [Development handoff](development-handoff.md) | Setup and contracts to preserve |
 | [Implementation](implementation.md) | Broker, streaming, failure, security and resource design |
+| [Streaming latency](streaming-latency.md) | Proposed: batched worker writes, then Realtime hints to gateways |
 | [Installation](installation.md) | Hosting, shared bootstrap, recovery and later browser setup |
 | [Compatibility](compatibility.md) | Existing routes and verification gates |
 | [Experiments](experiments/README.md) | Detailed runbooks and historical measurements |
