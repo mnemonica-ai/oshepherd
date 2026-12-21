@@ -67,20 +67,6 @@ async def available_regions(provider, organization):
         raise OperatorError("available_regions_unavailable") from None
 
 
-async def organization_is_free(provider, organization):
-    """Return None only when the documented optional plan field is absent."""
-    if not re.fullmatch(r"[A-Za-z0-9_-]+", organization["slug"]):
-        raise OperatorError("provider_target_mismatch")
-    value = await provider.request("GET", "/v1/organizations/" + organization["slug"])
-    if not isinstance(value, dict) or value.get("id") != organization["id"]:
-        raise OperatorError("provider_target_mismatch")
-    if "plan" not in value:
-        return None
-    if value["plan"] != "free":
-        raise OperatorError("free_organization_required")
-    return True
-
-
 def creation_record(directory, kind):
     if kind not in {"organization", "project"}:
         raise OperatorError("invalid_creation_kind")
@@ -124,7 +110,6 @@ async def plan_creation(
     *,
     organization=None,
     region=None,
-    free_attested=False,
 ):
     if not isinstance(name, str) or not re.fullmatch(
         r"[A-Za-z0-9][A-Za-z0-9 -]{0,219}", name
@@ -164,7 +149,6 @@ async def plan_creation(
             "stage": "prepared",
             "resource_id": None,
             "baseline": [item["id"] for item in inventory],
-            "free_attested": free_attested is True,
         }
         if kind == "project":
             record["database_password"] = secrets.token_urlsafe(36)
@@ -183,10 +167,6 @@ async def execute_creation(provider, directory, kind):
             provider
         ):
             raise OperatorError("provider_target_mismatch")
-        if kind == "project":
-            free = await organization_is_free(provider, record["organization"])
-            if free is None and record.get("free_attested") is not True:
-                raise OperatorError("free_organization_attestation_required")
         inventory = (
             await organizations(provider)
             if kind == "organization"

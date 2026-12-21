@@ -92,6 +92,15 @@ def access_token():
     return None
 
 
+def login_unavailable_reason():
+    """Say briefly why access_token() found no CLI login on this machine."""
+    if sys.platform.startswith("linux") and shutil.which("secret-tool") is None:
+        return "no secret-tool available"
+    if sys.platform != "darwin" and not sys.platform.startswith("linux"):
+        return "no keychain access here; set SUPABASE_ACCESS_TOKEN"
+    return "no Supabase CLI login found; run supabase login"
+
+
 def cli_version():
     """Return the installed CLI's major version, or None when it is missing."""
     if shutil.which("supabase") is None:
@@ -162,13 +171,8 @@ class CliManagement(SupabaseManagement):
     def call(self, method, path, *, params=None, json=None, data=None, files=None):
         parts = path.removeprefix("/v1/").split("/")
         try:
-            if parts[0] == "organizations" and method == "GET":
-                items = self.cli("orgs", "list", key="organizations")
-                if len(parts) == 1:
-                    return items
-                # No command reports the billing plan. Without "plan", setup
-                # asks the operator to confirm Free in the dashboard.
-                return next((i for i in items if i.get("slug") == parts[1]), None)
+            if path == "/v1/organizations" and method == "GET":
+                return self.cli("orgs", "list", key="organizations")
             if path == "/v1/organizations" and method == "POST":
                 return self.cli("orgs", "create", json["name"], mutate=True)
             if path == "/v1/projects" and method == "GET":

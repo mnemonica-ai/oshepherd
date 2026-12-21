@@ -240,7 +240,8 @@ def share(
 
                 database = management_database(config, read_private_json(path))
             click.echo(
-                "Experimental hosting: disconnect cancellation remains unqualified."
+                "Note: if a client disconnects mid-response, this worker still "
+                "finishes that job."
             )
             result = await run_share(
                 operator,

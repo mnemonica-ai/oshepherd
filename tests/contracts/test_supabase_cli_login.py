@@ -21,7 +21,7 @@ from tests.contracts.test_supabase_provisioning import REF, Cloud, wire_wizard
 ENV_TOKEN = "sbp_" + "a" * 40
 KEYRING_TOKEN = "sbp_" + "b" * 40
 FILE_TOKEN = "sbp_oauth_" + "c" * 40
-ORG_INPUT = "0\n0\nmy-org\ny\ny\n{region}\nmy-project\ny\ny\ny\n"
+ORG_INPUT = "0\n0\nmy-org\ny\n{region}\nmy-project\ny\ny\n"
 
 
 @pytest.fixture
@@ -218,8 +218,8 @@ def test_wizard_offers_three_modes_and_runs_cli_commands(monkeypatch, tmp_path):
     assert "1. Paste a Supabase personal access token" in result.output
     assert "2. Reuse the Supabase CLI's saved login token" in result.output
     assert "3. Run Supabase CLI commands" in result.output
-    # The CLI reports no billing plan, so the operator confirms Free.
-    assert "I verified this organization is on Free" in result.output
+    assert "disabled" not in result.output
+    assert "on Free" not in result.output
     assert [kind for kind, _ in cloud.posts] == ["organization", "project"]
     assert read_private_json(tmp_path / "edge-provider.json") == {
         "organization_id": "created-org",
@@ -302,3 +302,28 @@ def test_expired_cli_login_asks_for_supabase_login(monkeypatch, tmp_path, logged
         assert result.exit_code == 0, repr(result.exception) + result.output
     else:
         assert str(result.exception) == "supabase_cli_login_required_run_supabase_login"
+
+
+@pytest.mark.parametrize(
+    ("platform", "secret_tool", "reason"),
+    [
+        ("linux", None, "no secret-tool available"),
+        ("linux", "/usr/bin/secret-tool", "no Supabase CLI login found"),
+        ("darwin", None, "no Supabase CLI login found"),
+        ("win32", None, "set SUPABASE_ACCESS_TOKEN"),
+    ],
+)
+def test_menu_lists_disabled_options_with_their_reason(
+    monkeypatch, tmp_path, platform, secret_tool, reason
+):
+    monkeypatch.setattr(supabase_cli.sys, "platform", platform)
+    monkeypatch.setattr(supabase_cli.shutil, "which", lambda name: secret_tool)
+    command = wire_wizard(monkeypatch, Cloud(tmp_path), tmp_path)
+    # Only option 1 is enabled, so the wizard goes straight to the token prompt.
+    result = CliRunner().invoke(command, input="private-token\n" + ORG_INPUT.format(region=1))
+    assert result.exit_code == 0, repr(result.exception) + result.output
+    lines = result.output.splitlines()
+    assert "1. Paste a Supabase personal access token" in lines
+    assert any(line.startswith("2. Reuse") and "(disabled: " in line and reason in line for line in lines)
+    assert any(line.startswith("3. Run") and "(disabled: no Supabase CLI 3" in line for line in lines)
+    assert "Authorization (" not in result.output
