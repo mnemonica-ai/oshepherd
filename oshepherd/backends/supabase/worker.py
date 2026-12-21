@@ -23,6 +23,8 @@ from oshepherd.worker.executor import IncompleteOutputError, OutputTooLargeError
 from .client import RpcError
 
 logger = logging.getLogger(__name__)
+# Unsent stream output above this pauses reading Ollama (V08).
+STREAM_BUFFER_BYTES = 256 * 1024
 
 LOG_ERROR_CODES = frozenset(
     {
@@ -283,42 +285,7 @@ class SupabaseWorker:
                     claim["request"]["payload"],
                 )
                 if operation in ("generate", "chat") and payload.get("stream") is True:
-                    sequence, total, final = 0, 0, None
-                    async with aclosing(
-                        self.executor.iter_records(operation, payload)
-                    ) as records:
-                        async for record in records:
-                            content = record_bytes(record)
-                            total += len(content)
-                            if (
-                                len(content) > RECORD_BYTES
-                                or total > claim["max_output_bytes"]
-                            ):
-                                raise OutputTooLargeError(
-                                    "serialized output exceeds budget"
-                                )
-                            fragments = [
-                                fragment.decode()
-                                for fragment in utf8_fragments(content)
-                            ]
-                            if record.get("done") is True:
-                                final = fragments
-                                break
-                            for fragment in fragments:
-                                sequence += 1
-                                await self.rpc.rpc(
-                                    "append_output",
-                                    {
-                                        **fields,
-                                        "seq": sequence,
-                                        "content": fragment,
-                                        "checksum": hashlib.sha256(
-                                            fragment.encode()
-                                        ).hexdigest(),
-                                    },
-                                )
-                    if final is None:
-                        raise IncompleteOutputError("terminal record missing")
+                    final = await self._stream(fields, claim, operation, payload)
                     await self.rpc.rpc(
                         "finish_job", {**fields, "final_chunks": final, "result": None}
                     )
@@ -380,6 +347,78 @@ class SupabaseWorker:
         except (ValueError, KeyError, TypeError):
             return await self.fail(fields, "invalid_upstream_output", False)
         return "job_succeeded", None
+
+    async def _stream(self, fields, claim, operation, payload):
+        """Append streamed records in batches and return the final fragments.
+
+        One append is in flight at a time and the next carries everything Ollama
+        produced meanwhile, so throughput no longer depends on the RPC round
+        trip. Records read before a reader error are still made durable.
+        """
+        pending, changed = bytearray(), asyncio.Condition()
+        finished, final = False, None
+
+        async def read():
+            nonlocal finished, final
+            total = 0
+            try:
+                async with aclosing(
+                    self.executor.iter_records(operation, payload)
+                ) as records:
+                    async for record in records:
+                        content = record_bytes(record)
+                        total += len(content)
+                        if (
+                            len(content) > RECORD_BYTES
+                            or total > claim["max_output_bytes"]
+                        ):
+                            raise OutputTooLargeError(
+                                "serialized output exceeds budget"
+                            )
+                        if record.get("done") is True:
+                            final = [f.decode() for f in utf8_fragments(content)]
+                            return
+                        async with changed:
+                            # A slow append pauses reading Ollama instead of growing memory.
+                            await changed.wait_for(
+                                lambda: len(pending) < STREAM_BUFFER_BYTES
+                            )
+                            pending.extend(content)
+                            changed.notify_all()
+                raise IncompleteOutputError("terminal record missing")
+            finally:
+                finished = True
+                async with changed:
+                    changed.notify_all()
+
+        reader = asyncio.create_task(read())
+        sequence = 0
+        try:
+            while True:
+                async with changed:
+                    await changed.wait_for(lambda: pending or finished)
+                    if not pending:
+                        break
+                    # Records are whole UTF-8, so their concatenation splits safely.
+                    data = bytes(pending)
+                    pending.clear()
+                    changed.notify_all()
+                for fragment in utf8_fragments(data):
+                    sequence += 1
+                    await self.rpc.rpc(
+                        "append_output",
+                        {
+                            **fields,
+                            "seq": sequence,
+                            "content": fragment.decode(),
+                            "checksum": hashlib.sha256(fragment).hexdigest(),
+                        },
+                    )
+            await reader  # Re-raises a reader error after its records are durable.
+        finally:
+            reader.cancel()
+            await asyncio.gather(reader, return_exceptions=True)
+        return final
 
     async def fail(self, fields, code, retryable):
         try:
