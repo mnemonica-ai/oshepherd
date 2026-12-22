@@ -116,6 +116,11 @@ Success means the model is listed and a generated response completes through the
 gateway. The script never connects directly to the worker's Ollama port. Use the
 same URL and Authorization header with `AsyncClient` or in your existing script.
 
+Streamed responses are newline-delimited JSON (NDJSON). A network chunk can hold
+several records or part of one, so split the body on newlines before parsing
+each record. The Ollama SDKs already do this; code that parses each chunk as one
+JSON record does not work through the gateway.
+
 For an interactive check, [examples/supabase_chat.py](../examples/supabase_chat.py)
 is a minimal terminal chat using the same client. It asks for the export's
 `gateway_url` and `application_key` (hidden), lists the models, and streams

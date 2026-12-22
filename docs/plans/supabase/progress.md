@@ -259,6 +259,38 @@ key rotation, revocation and repeated disablement. That run used a new cluster
 in an existing local project; the November harness separately proved a fresh
 local database.
 
+## December 21 streaming latency, phases 0 and 1
+
+Phases 0 and 1 of the [streaming latency plan](streaming-latency.md) are
+implemented. The worker now batches streamed output: one `append_output` is in
+flight, and the next carries everything Ollama produced meanwhile.
+
+Measured locally on an Apple M2 Pro with `llama3.2:3b`, 512 tokens,
+`temperature: 0`. Only the worker's RPCs had 100 ms added per call; the
+gateways stayed direct. Source:
+`OSHEPHERD_REAL_OLLAMA_MODEL=llama3.2:3b uv run --locked pytest -s tests/integration/supabase/test_stream_benchmark.py`.
+
+| Target | Model rate | Before (per-token appends) | After (batched appends) |
+| --- | --- | --- | --- |
+| Ollama directly | 67–68 tok/s | 67.9 tok/s (100%) | 67.5 tok/s (100%) |
+| Edge gateway | 68 tok/s | 8.8 tok/s (12.9%), 461 arrivals | 67.2 tok/s (98.5%), 65 arrivals |
+| FastAPI gateway | 66 tok/s | 8.9 tok/s (13.4%), 513 arrivals | 65.9 tok/s (99.8%), 74 arrivals |
+
+B1 (≥ 90% of the model rate) passes on both gateways locally, and a rerun
+gave 97.4% (Edge) and 99.3% (FastAPI). Arrival gap p95 stays about 265 ms on
+both, which is the 250 ms gateway poll that phase 2 addresses.
+
+- **Worker round trip.** The median of 20 `heartbeat_and_claim` calls,
+  without the added delay, was 10.3 ms (Edge run) and 7.5 ms (FastAPI run)
+  on the local stack.
+- **B3.** With a 2 s delay on `append_output` and about 736 KB of streamed
+  output (`test_slow_append_bounds_memory_and_pauses_reading`), output read
+  but not yet acknowledged peaked at 526,000 bytes, under the bound of two
+  256 KiB buffers plus one record. The job succeeded in 14 appends instead of
+  about 700. The test now delays only the first append, which is enough to
+  fill the buffer and keeps the test to a few seconds.
+- **Not measured yet:** B1 and the worker round trip on a hosted project.
+
 ## Verification history
 
 Counts are snapshots of their respective source revisions, not cumulative totals.
@@ -275,6 +307,7 @@ Counts are snapshots of their respective source revisions, not cumulative totals
 | December 6 `0.0.25` release | Verified wheel, two-worker model routing on a fresh local stack; user-reported hosted two-machine installation |
 | December 12 real-model fresh-stack rerun | First worker 13/13 with System One; joined worker 546 on the Edge CPU limit; cleanup passed |
 | December 12 Supabase authorization modes | 589 offline Python tests pass |
+| December 21 batched stream writes | 661 contract and local Supabase integration tests pass with `llama3.2:3b`, including B1, B3 and byte-exact batched output through Edge and FastAPI. Two fail the same way without the change: the known strict Edge disconnect test and a Supabase CLI version check |
 
 ## Open qualification gates
 

@@ -1,6 +1,7 @@
 # Streaming latency: batched writes, then Realtime hints
 
-Drafted December 21, 2026. Status: proposed, not started.
+Drafted December 21, 2026. Status: phases 0 and 1 implemented and measured
+locally (see the [progress ledger](progress.md)); phase 2 not started.
 
 A streamed `generate` or `chat` through Supabase is much slower than the same
 request sent to the worker's own Ollama. This plan fixes it in two phases:
@@ -11,7 +12,11 @@ request sent to the worker's own Ollama. This plan fixes it in two phases:
    instead of after a 250 ms poll. This makes delivery smooth.
 
 Clients receive the same NDJSON bytes in both phases. Only the chunk
-boundaries change, and NDJSON consumers already split on newlines.
+boundaries change, and NDJSON consumers already split on newlines. After
+phase 1 a network chunk often holds several records or part of one, so a
+client that parses each chunk as one JSON record breaks. The Ollama SDKs and
+this repository's examples split on newlines; the
+[client walkthrough](../../supabase-client-walkthrough.md) says so.
 
 ## Why streaming is slow today
 
@@ -56,10 +61,17 @@ Measure before changing anything, and record results in the
     This is what Ollama itself measured.
   - **Gap p50/p95**: time between chunk arrivals.
 - Also record the worker's round trip to Supabase: the median of 20
-  `heartbeat_and_claim` calls taken from worker debug timing.
+  `heartbeat_and_claim` calls, timed by the benchmark test around the
+  worker's RPC client.
+- Requests send `"format": ""`. The legacy generate default is `"json"`, which
+  makes a model stop after a few tokens of a story prompt.
 
 A small script, `scripts/stream_benchmark.py`, prints these metrics for one
-URL and key. Later phases reuse it.
+URL and key. Later phases reuse it. The opt-in
+`tests/integration/supabase/test_stream_benchmark.py` runs it against Ollama
+and both gateways on the local stack, asserts B1, and prints the worker's
+`heartbeat_and_claim` round trip. The same module checks B3 with a fake
+upstream and needs no model.
 
 ## Phase 1: batched worker writes
 
@@ -77,8 +89,11 @@ Change only the streaming branch of `SupabaseWorker._execute`
   `finish_job` with the final fragments, as today.
 - **Bounded buffer.** The reader waits while 256 KiB or more is buffered, so
   a slow append stops reading Ollama instead of growing memory (V08).
-- **Errors.** Both tasks run in one `asyncio.TaskGroup` inside the existing
-  `asyncio.timeout`. A failure in either cancels the other.
+- **Errors.** The reader runs as a task beside the writer, inside the
+  existing `asyncio.timeout`. A `TaskGroup` would wrap errors in an
+  `ExceptionGroup` and break the existing `except` mapping. A writer failure
+  cancels the reader. A reader failure lets the writer flush what was read,
+  then re-raises, so records read before the error stay durable as today.
   `OutputTooLargeError`, `IncompleteOutputError` and the `RpcError` mapping
   keep their current codes and outcomes. A heartbeat stop still cancels the
   whole attempt.
@@ -108,8 +123,13 @@ Change only the streaming branch of `SupabaseWorker._execute`
   and no `finish_job`.
 - An append error mid-stream: the reader is cancelled, and the
   ambiguous-outcome handling is unchanged.
+- The execution deadline, a heartbeat stop and an Ollama disconnect
+  mid-stream: same outcomes as today, and the Ollama read is closed.
 - Existing `tests/integration/supabase/test_worker.py`, `test_edge.py` and
   `test_fastapi.py` pass unchanged. They cover exact NDJSON bytes (V01).
+- `test_stream_benchmark.py` on the local stack: B1 with a real model, B3,
+  and byte-exact output through Edge and FastAPI when chunks hold many
+  records and split them mid-line.
 
 ## Phase 2: Realtime hints to gateways
 
@@ -213,12 +233,10 @@ Local setup changes:
   and the local walkthrough start the stack with `--exclude realtime,...`.
   Phase 2 runs must keep Realtime. Phase 1 runs need no change.
 - **Injected latency.** A local round trip is about 1 ms, so the per-token
-  cost does not show without help. Run a
-  [Toxiproxy](https://github.com/Shopify/toxiproxy) container in front of the
-  local API, with 100 ms of latency, and point only the worker's
-  `SUPABASE_URL` at it. The gateway stays direct, as the Edge gateway is next
-  to the database when hosted. Phase 0 records the baseline through this proxy
-  too, so B1 can be checked on a laptop.
+  cost does not show without help. The benchmark test adds
+  `OSHEPHERD_BENCH_RPC_DELAY_MS` (default 100) before each worker RPC, in
+  process, so no proxy container is needed. The gateway stays direct, as the
+  Edge gateway is next to the database when hosted.
 
 ## Acceptance criteria
 
