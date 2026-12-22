@@ -17,8 +17,9 @@ step 1 need `0.0.26rc1` or this checkout; `0.0.25` asks only for a token.
 ## 1. Create an organization and authorize oshepherd
 
 1. Sign in to the [Supabase dashboard](https://supabase.com/dashboard).
-2. Create an organization such as `oshepherd-test`, choosing the **Free** plan.
-   You can also use an existing Free organization.
+2. Create an organization such as `oshepherd-test`, or use an existing one.
+   The Free plan works, with lower limits on how long a request can run and how
+   many projects you can have; see [Supabase pricing](https://supabase.com/pricing).
 3. Leave project creation to oshepherd in step 3. If you already created a
    dedicated test project, select it in the wizard instead of creating another.
 4. Choose how oshepherd will manage your Supabase account:
@@ -28,9 +29,10 @@ step 1 need `0.0.26rc1` or this checkout; `0.0.25` asks only for a token.
    2. **Reuse the Supabase CLI's saved token.** Run `supabase login` and finish
       the browser sign-in. oshepherd finds the token the way the CLI does:
       `SUPABASE_ACCESS_TOKEN`, the OS keyring, then `~/.supabase/access-token`.
-      Windows needs `SUPABASE_ACCESS_TOKEN`.
+      On Linux, the keyring needs `secret-tool`. Windows needs
+      `SUPABASE_ACCESS_TOKEN`.
    3. **Run Supabase CLI commands.** Install
-      [Supabase CLI 3](https://supabase.com/docs/guides/local-development/cli/getting-started)
+      [Supabase CLI 3 as a global command](install.md#install-the-supabase-cli-optional)
       and run `supabase login`. oshepherd runs `supabase` commands and never
       sees a token.
 
@@ -49,8 +51,6 @@ With options 1 and 2, `oshepherd share` makes direct HTTPS requests to
 Supabase's Management API. With option 3 it runs `supabase` commands instead,
 with these differences:
 
-- The CLI doesn't report an organization's billing plan, so you confirm Free
-  yourself at the prompt.
 - Regions come from the CLI's fixed list rather than live availability.
 - Creating a project passes the generated database password to `supabase
   projects create` as an argument, so other local users could briefly see it
@@ -103,17 +103,16 @@ Docker `--connection-file`.
 Follow the prompts:
 
 1. At **Authorization**, choose **1** to paste the token, **2** to reuse the
-   CLI's saved token, or **3** to run Supabase CLI commands. Without a CLI
-   login or Supabase CLI 3 you go straight to the hidden token prompt.
+   CLI's saved token, or **3** to run Supabase CLI commands. An option
+   oshepherd can't use is marked `(disabled: <reason>)`. When only option 1 is
+   available you go straight to the hidden token prompt.
 2. At **Project number**, choose **0 — Create a new Supabase project**.
-3. Select the existing Free organization you created in step 1.
-4. Confirm Free-plan use. If the provider does not report its plan, check the
-   dashboard before confirming the fallback prompt.
-5. Choose a nearby region from the offered list and name the project
+3. Select the organization you chose in step 1.
+4. Choose a nearby region from the offered list and name the project
    `oshepherd-cloud-test`.
-6. Review and authorize the exact project name, including its recovery suffix.
+5. Review and authorize the exact project name, including its recovery suffix.
    The wizard generates and saves the database password privately.
-7. Review the selected project and authorize installation.
+6. Review the selected project and authorize installation.
 
 Oshepherd installs its schema, private Storage and cleanup schedules, deploys
 the Edge gateway, and enrolls this worker. Wait for **cloud ready**, **worker

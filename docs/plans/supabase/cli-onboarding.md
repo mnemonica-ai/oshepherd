@@ -69,8 +69,9 @@ advertising it. See the [follow-up plan](next-steps.md#deferred-browser-onboardi
    Authenticate providers locally with hidden credentials or a verified supported
    login flow. A hosted OAuth application is not a CLI milestone prerequisite.
 3. Show the organization/team, project, region, profile and proposed changes. Require
-   deliberate selection before writes; honor Free-plan-only operation and never
-   silently upgrade billing. Preserve unrelated resources and reject collisions.
+   deliberate selection before writes; work on any plan, including Free, and never
+   change billing (decided December 19, 2026; the earlier Free-only check was
+   removed). Preserve unrelated resources and reject collisions.
 4. Provision project services, migrations, private Storage, cleanup, owner and gateway
    through the shared versioned engine. Persist operation identity before writes;
    reconcile uncertain outcomes instead of duplicating resources on retries.
@@ -89,7 +90,7 @@ advertising it. See the [follow-up plan](next-steps.md#deferred-browser-onboardi
 | --- | --- | --- |
 | A1: join and local discovery | Portable versioned invitation, hidden-code/private-file input, restricted session, Ollama discovery, resumable foreground worker | Second machine has no admin keys; rejects wrong-project/invalid invitations; restart reuses session; errors redact credentials |
 | A2: share orchestration | One resumable CLI entry over current install/deploy/enroll/verify engine; initially accepts existing protected operator configuration | Existing configured target reaches actual inference; partial failure resumes with stable identity; no claim of full provisioning yet |
-| A3: provider setup | Guided auth/discovery, create/select Supabase projects, owner bootstrap and connection discovery | Fresh account/project and existing-project paths need no handwritten files/UUIDs; bounded readiness; ambiguous creation reconciled; free-plan checks and collisions enforced |
+| A3: provider setup | Guided auth/discovery, create/select Supabase projects, owner bootstrap and connection discovery | Fresh account/project and existing-project paths need no handwritten files/UUIDs; bounded readiness; ambiguous creation reconciled; collisions enforced; billing never changed |
 | A4: ongoing operation | Integrated worker/maintenance supervision, restart/status, optional service management | Foreground shutdown is clean; cleanup stays active while sharing; reconnect/revocation work; joined workers receive no admin secret |
 | A5: distribution and user acceptance | Published pinned package, concise user guide, fresh-machine tests | One uv entry from outside checkout to genuine JSON/NDJSON; repeat on second machine and existing projects; interruptions/upgrades/removal tested |
 

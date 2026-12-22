@@ -6,7 +6,7 @@ import click
 
 from . import supabase_cli
 from .management import SupabaseManagement
-from .operator import OperatorConfig, installation_lock
+from .operator import OperatorConfig
 from .private_files import read_private_json, write_private_json
 from .provider_setup import (
     check_new_edge_namespace,
@@ -19,7 +19,6 @@ from .provisioning import (
     creation_record,
     execute_creation,
     organizations,
-    organization_is_free,
     plan_creation,
     wait_project,
 )
@@ -41,26 +40,6 @@ def _token(value):
     return value
 
 
-async def _free_consent(provider, organization):
-    verified = await organization_is_free(provider, organization)
-    if verified:
-        click.echo(
-            "Supabase confirms the selected organization is on Free. No billing upgrades or add-ons will be requested."
-        )
-        click.confirm(
-            "Continue with this verified Free organization", default=False, abort=True
-        )
-    else:
-        click.echo(
-            "Supabase did not return its optional billing plan field. Check Free in "
-            "your Supabase dashboard before continuing. Oshepherd does not upgrade "
-            "billing or purchase add-ons."
-        )
-        click.confirm(
-            "I verified this organization is on Free", default=False, abort=True
-        )
-
-
 def _remember_token(directory, provider):
     write_private_json(
         directory / "supabase-setup-token.json", supabase_cli.credential(provider)
@@ -71,21 +50,25 @@ def _authorize():
     """Ask how oshepherd manages the Supabase account; return its client."""
     found = supabase_cli.access_token()
     version = supabase_cli.cli_version()
-    choices = {1: "Paste a Supabase personal access token"}
-    if found is not None:
-        choices[2] = f"Reuse the Supabase CLI's saved login token (found in {found[1]})"
-    if version is not None and version >= 3:
-        choices[3] = "Run Supabase CLI commands (the CLI keeps its own login and access)"
+    disabled = {}
+    if found is None:
+        disabled[2] = supabase_cli.login_unavailable_reason()
+    if version is None or version < 3:
+        disabled[3] = "no Supabase CLI 3 `supabase` command on PATH"
+    options = {
+        1: "Paste a Supabase personal access token",
+        2: "Reuse the Supabase CLI's saved login token"
+        + (f" (found in {found[1]})" if found else ""),
+        3: "Run Supabase CLI commands (the CLI keeps its own login and access)",
+    }
+    click.echo("How should oshepherd manage your Supabase account?")
+    for number, label in options.items():
+        reason = f" (disabled: {disabled[number]})" if number in disabled else ""
+        click.echo(f"{number}. {label}{reason}")
+    choices = [number for number in options if number not in disabled]
     if len(choices) == 1:
-        click.echo(
-            "Tip: install Supabase CLI 3 and run `supabase login` to let oshepherd "
-            "use the Supabase CLI instead of a pasted token."
-        )
         choice = 1
     else:
-        click.echo("How should oshepherd manage your Supabase account?")
-        for number, label in choices.items():
-            click.echo(f"{number}. {label}")
         choice = int(
             click.prompt(
                 "Authorization",
@@ -141,7 +124,7 @@ async def _create_project(provider, directory):
                 "Create/resume organization: " + _label(organization_plan["name"])
             )
             click.confirm(
-                "Authorize this organization creation (no paid plan or add-ons)",
+                "Authorize this organization creation",
                 default=False,
                 abort=True,
             )
@@ -154,7 +137,6 @@ async def _create_project(provider, directory):
             + organization["slug"]
             + ")"
         )
-        await _free_consent(provider, organization)
         regions = await available_regions(provider, organization)
         for index, region in enumerate(regions, 1):
             click.echo(f"{index}. {_label(region['name'])} ({region['code']})")
@@ -167,7 +149,6 @@ async def _create_project(provider, directory):
             name,
             organization=organization,
             region=regions[choice - 1]["code"],
-            free_attested=True,
         )
     else:
         organization = project_plan["organization"]
@@ -178,18 +159,13 @@ async def _create_project(provider, directory):
             + organization["slug"]
             + ")"
         )
-        await _free_consent(provider, organization)
-        with installation_lock(directory):
-            project_plan = creation_record(directory, "project")
-            project_plan["free_attested"] = True
-            write_private_json(directory / "project-create.json", project_plan)
     click.echo(
         f"Create/resume project {_label(project_plan['name'])}, region {project_plan['region']}. "
         "The unique suffix lets retries find this exact operation; the database password "
         "is generated and saved privately. Provider project limits may prevent creation."
     )
     click.confirm(
-        "Authorize this project creation on the verified Free organization",
+        "Authorize this project creation",
         default=False,
         abort=True,
     )
@@ -296,8 +272,7 @@ async def guided_existing_setup(directory, *, profile="edge_free", gateway_url=N
             f"Target: organization {_label(organization_id)}, project {project['id']}, "
             f"region {_label(project['region'])}; profile {profile}.\n"
             "Setup adds an Oshepherd Auth owner, schemas, private Storage, schedules, "
-            "gateway and secrets. It preserves unrelated resources and rejects collisions.\n"
-            "Experimental: hosted client disconnect cancellation is not qualified."
+            "gateway and secrets. It preserves unrelated resources and rejects collisions."
         )
         selected_organizations = [
             item
@@ -306,7 +281,6 @@ async def guided_existing_setup(directory, *, profile="edge_free", gateway_url=N
         ]
         if len(selected_organizations) != 1:
             raise OperatorError("provider_target_mismatch")
-        await _free_consent(provider, selected_organizations[0])
         click.confirm(
             "Authorize setup on this selected project", default=False, abort=True
         )

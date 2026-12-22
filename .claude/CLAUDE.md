@@ -1,3 +1,15 @@
+## Rules
+
+- **Every user interface action is a command.** Anything a user can do in the
+  TUI (or any future app) must also be possible with an `oshepherd` command,
+  and the UI only runs those commands as child processes. UI code never
+  imports `oshepherd.backends`, `oshepherd.api` or `oshepherd.worker`. See
+  [docs/plans/tui/index.md](../docs/plans/tui/index.md).
+- **`--json` output is a versioned contract** (from phase 1 of the TUI plan).
+  Commands emit it only through the event models. Changes follow the
+  compatibility rules in `protocol/cli/v1/README.md` and update its schema,
+  fixtures and tests in the same change.
+
 <!-- CODEGRAPH_START -->
 ## CodeGraph
 

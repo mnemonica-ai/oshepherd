@@ -56,8 +56,6 @@ class Provider:
             return httpx.Response(
                 200, json=[{"id": ORG, "slug": ORG, "name": "My Free org"}]
             )
-        if request.url.path == "/v1/organizations/" + ORG:
-            return httpx.Response(200, json={"id": ORG, "plan": "free"})
         if request.url.path == "/v1/projects":
             return httpx.Response(
                 200,
@@ -422,7 +420,7 @@ def test_wizard_refreshes_revoked_pat_only_for_same_bound_configuration(
     monkeypatch.setattr(provider_cli, "SupabaseManagement", factory)
     monkeypatch.setattr(provider_cli, "ensure_owner", owner)
     result = CliRunner().invoke(
-        wizard_command(tmp_path), input="fresh-private-token\ny\ny\n"
+        wizard_command(tmp_path), input="fresh-private-token\ny\n"
     )
     assert result.exit_code == 0, repr(result.exception)
     assert "fresh-private-token" not in result.output

@@ -53,9 +53,9 @@ If the player does not load, [watch the video on Supademo](https://app.supademo.
 
 ## Run it yourself
 
-You need two machines with Python 3.12, uv and Ollama, and a Supabase account
-with a Free organization. Give each machine a different chat model. When both
-machines have a model with the same name, either one can serve it.
+You need two machines with Python 3.12, uv and Ollama, and a Supabase account.
+The Free plan is enough for this demo. Give each machine a different chat model.
+When both machines have a model with the same name, either one can serve it.
 
 ### 1. Install oshepherd on both machines
 
@@ -71,7 +71,8 @@ ollama pull gemma:2b         # on B
 Run `supabase login` first, or create a Supabase personal access token. See
 [Cloud walkthrough, step 1](supabase-cloud-walkthrough.md#1-create-an-organization-and-authorize-oshepherd).
 Choose how oshepherd manages Supabase (paste a token, reuse the CLI's token, or
-run CLI commands), then choose
+run CLI commands; the last two need `0.0.26rc1`, see
+[installation](install.md#install-with-supabase-support)), then choose
 **Create a new Supabase project**.
 
 ```sh
@@ -140,3 +141,8 @@ curl -s "$GATEWAY/api/chat" -H "Authorization: Bearer $KEY" \
   -d '{"model": "gemma:2b", "stream": false,
        "messages": [{"role": "user", "content": "Why is the sky blue?"}]}' | jq
 ```
+
+### 6. Clean up
+
+To stop the demo, remove its cloud project, or start over, follow
+[uninstall](uninstall.md).

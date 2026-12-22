@@ -42,7 +42,6 @@ class Cloud:
         self.drop_write = False
         self.statuses = []
         self.invalid_regions = False
-        self.plan = "free"
 
     def handle(self, request):
         self.requests.append(request)
@@ -96,17 +95,6 @@ class Cloud:
         assert request.method == "GET"
         if path == "/v1/organizations":
             return httpx.Response(200, json=self.orgs)
-        if path.startswith("/v1/organizations/"):
-            selected = next(
-                item for item in self.orgs if item["slug"] == path.split("/")[-1]
-            )
-            return httpx.Response(
-                200,
-                json={
-                    **selected,
-                    **({"plan": self.plan} if self.plan is not None else {}),
-                },
-            )
         if path == "/v1/projects":
             if self.statuses:
                 self.projects[0]["status"] = self.statuses.pop(0)
@@ -379,7 +367,7 @@ def test_new_organization_project_wizard_needs_no_psql_or_database_input(
         monkeypatch, cloud, tmp_path, profile=profile, gateway_url=gateway
     )
     result = CliRunner().invoke(
-        command, input="private-token\n0\n0\nmy-org\ny\ny\n1\nmy-project\ny\ny\ny\n"
+        command, input="private-token\n0\n0\nmy-org\ny\n1\nmy-project\ny\ny\n"
     )
     assert result.exit_code == 0, repr(result.exception)
     assert [kind for kind, _ in cloud.posts] == ["organization", "project"]
@@ -399,7 +387,7 @@ def test_declined_project_creation_preserves_intent_without_dispatch(
     cloud = Cloud(tmp_path)
     command = wire_wizard(monkeypatch, cloud, tmp_path)
     result = CliRunner().invoke(
-        command, input="private-token\n0\n1\ny\n1\nmy-project\nn\n"
+        command, input="private-token\n0\n1\n1\nmy-project\nn\n"
     )
     assert result.exit_code == 1
     assert not cloud.posts
@@ -413,106 +401,11 @@ def test_wizard_resumes_uncertain_project_using_same_private_journal(
     cloud.lose_ack = "project"
     command = wire_wizard(monkeypatch, cloud, tmp_path)
     first = CliRunner().invoke(
-        command, input="private-token\n0\n1\ny\n1\nmy-project\ny\n"
+        command, input="private-token\n0\n1\n1\nmy-project\ny\n"
     )
     assert isinstance(first.exception, OperatorError)
     assert len(cloud.posts) == 1
-    result = CliRunner().invoke(command, input="y\ny\ny\ny\n")
+    result = CliRunner().invoke(command, input="y\ny\n")
     assert result.exit_code == 0, repr(result.exception)
     assert len(cloud.posts) == 1
     assert "personal access token" not in result.output
-
-
-@pytest.mark.parametrize("plan", ["pro", "team", "enterprise", "platform", "unknown"])
-def test_nonfree_or_unrecognized_plan_blocks_project_write(tmp_path, plan):
-    async def run():
-        cloud = Cloud(tmp_path)
-        management = provider(cloud)
-        try:
-            await plan_creation(
-                management,
-                tmp_path,
-                "project",
-                "oshepherd",
-                organization=ORG,
-                region="sa-east-1",
-                free_attested=True,
-            )
-            cloud.plan = plan
-            with pytest.raises(OperatorError, match="free_organization_required"):
-                await execute_creation(management, tmp_path, "project")
-            assert not cloud.posts
-            assert creation_record(tmp_path, "project")["stage"] == "prepared"
-        finally:
-            await management.close()
-
-    asyncio.run(run())
-
-
-@pytest.mark.parametrize("attested", [True, False])
-def test_missing_plan_requires_explicit_saved_attestation(tmp_path, attested):
-    async def run():
-        cloud = Cloud(tmp_path)
-        cloud.plan = None
-        management = provider(cloud)
-        try:
-            await plan_creation(
-                management,
-                tmp_path,
-                "project",
-                "oshepherd",
-                organization=ORG,
-                region="sa-east-1",
-                free_attested=attested,
-            )
-            if attested:
-                assert (await execute_creation(management, tmp_path, "project"))[
-                    "id"
-                ] == REF
-            else:
-                with pytest.raises(
-                    OperatorError, match="free_organization_attestation_required"
-                ):
-                    await execute_creation(management, tmp_path, "project")
-                assert not cloud.posts
-        finally:
-            await management.close()
-
-    asyncio.run(run())
-
-
-def test_existing_project_paid_organization_is_rejected_before_configuration(
-    monkeypatch, tmp_path
-):
-    cloud = Cloud(tmp_path)
-    cloud.projects = [
-        {
-            "id": REF,
-            "organization_id": ORG["id"],
-            "name": "Existing",
-            "region": "sa-east-1",
-            "status": "ACTIVE_HEALTHY",
-        }
-    ]
-    cloud.plan = "pro"
-    command = wire_wizard(monkeypatch, cloud, tmp_path)
-    result = CliRunner().invoke(command, input="private-token\n1\n")
-    assert isinstance(result.exception, OperatorError)
-    assert str(result.exception) == "free_organization_required"
-    assert not cloud.posts
-    assert not (tmp_path / "connection.json").exists()
-
-
-def test_wizard_missing_plan_requests_attestation_without_claiming_api_verification(
-    monkeypatch, tmp_path
-):
-    cloud = Cloud(tmp_path)
-    cloud.plan = None
-    command = wire_wizard(monkeypatch, cloud, tmp_path)
-    result = CliRunner().invoke(
-        command, input="private-token\n0\n1\ny\n1\nmy-project\ny\ny\ny\n"
-    )
-    assert result.exit_code == 0, repr(result.exception)
-    assert "optional billing plan field" in result.output
-    assert "Supabase confirms" not in result.output
-    assert creation_record(tmp_path, "project")["free_attested"] is True

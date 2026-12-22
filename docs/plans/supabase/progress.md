@@ -1,6 +1,6 @@
 # Supabase progress ledger
 
-Updated December 12, 2026. This ledger summarizes the retained Supabase
+Updated December 21, 2026. This ledger summarizes the retained Supabase
 evidence. Supabase is the primary documented broker and shipped in `0.0.25` on
 PyPI; Redis remains available with its existing CLI defaults. The Edge profile is
 not production-qualified (`qualified: false`).
@@ -18,6 +18,26 @@ not production-qualified (`qualified: false`).
 | Operations | Doctor, migrations, rotation, worker revocation, disablement, maintenance, user services, console/private rotating worker logs | Full hosted upgrade/resource matrix |
 | Packaging | Hash-verified wheel assets; `0.1.0rc1`–`rc3` candidates and `0.0.25` on PyPI | — |
 | Browser installer | Local OAuth/control service and fault tests | Hosted OAuth/callback/installer acceptance |
+
+## December 19 hosted rerun on 0.0.26rc1
+
+The user reported a fresh hosted installation on Linux with `0.0.26rc1` and
+Supabase CLI 3.7.0, authorized with option 3 (Supabase CLI commands). `share`
+created a new project in an existing organization and reached cloud ready, worker
+connected, storage cleanup and inference verified (`llama3.2:3b`). The user then
+invited a second worker and created a client key, and chat requests worked. This
+is user-reported manual functional success, not the complete hosted matrix.
+
+Findings and changes after this run:
+
+- A CLI installed per project through `pnpm` is not on `PATH`, so option 3 was
+  unavailable until the CLI was installed as a global command. The install guide
+  now documents a global install, and the wizard lists every authorization option,
+  showing why a disabled one is unavailable (for example, no `secret-tool`).
+- Decision: oshepherd no longer checks or asks about the organization's billing
+  plan. Paid organizations work; the Free plan has lower Edge limits.
+- The disconnect-cancellation warning now prints once, in plain words.
+- A new [uninstall guide](../../uninstall.md) covers removal and starting over.
 
 ## December 12 local rerun on 0.0.25
 
