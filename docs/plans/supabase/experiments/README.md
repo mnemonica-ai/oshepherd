@@ -12,7 +12,7 @@ The [progress ledger](../progress.md) owns validation status and
 | --- | --- |
 | [Local Edge lifecycle](local-edge-lifecycle.md) | Development spike harness, real transport checks and strict disconnect regression |
 | [Operator lifecycle](operator-lifecycle.md) | Versioned install, upgrade, rotation, revocation and removal |
-| [Candidate distribution](distribution.md) | Local artifact verification and explicitly gated publication infrastructure |
+| [Distribution](distribution.md) | Local artifact verification and manual release steps |
 | [Local installer](local-installer.md) | Separate OAuth/control-service development; hosted browser acceptance is pending |
 
 For automated fresh-stack acceptance, use the [disposable local runbook](../../../setup-supabase-local.md).
