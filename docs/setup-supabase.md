@@ -43,7 +43,8 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
      [Install the CLI as a global command](install.md#install-the-supabase-cli-optional),
      not through `pnpm` or `npx`, and run `supabase login` once. oshepherd runs
      `supabase` commands and never sees a token, so access stays under the
-     CLI's own login and controls.
+     CLI's own login and controls. See
+     [Supabase CLI 3](supabase-cli.md) for the steps and the commands it runs.
 
   Modes 2 and 3 save only the choice, so `supabase logout` also ends
   oshepherd's access. A finished installation restarts without any of them, so

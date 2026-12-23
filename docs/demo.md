@@ -71,7 +71,7 @@ ollama pull gemma:2b         # on B
 Run `supabase login` first, or create a Supabase personal access token. See
 [Cloud walkthrough, step 1](supabase-cloud-walkthrough.md#1-create-an-organization-and-authorize-oshepherd).
 Choose how oshepherd manages Supabase (paste a token, reuse the CLI's token, or
-run CLI commands), then choose
+[run CLI commands](supabase-cli.md)), then choose
 **Create a new Supabase project**.
 
 ```sh

@@ -11,7 +11,8 @@ For a fully local installation with Docker and Studio, use the separate
 This guide runs `0.0.26` from this checkout. For an
 installed package, follow [installation](install.md#install-with-supabase-support).
 Docker and `psql` are not required for this cloud example. The Supabase CLI is
-optional: oshepherd can use it instead of a pasted token.
+optional: oshepherd can use it instead of a pasted token, as shown in
+[Supabase CLI 3](supabase-cli.md).
 
 ## 1. Create an organization and authorize oshepherd
 

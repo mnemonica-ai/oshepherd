@@ -73,7 +73,7 @@ class ConsoleFormatter(logging.Formatter):
             details.append(f"capacity {data['capacity']}")
         if data.get("job_id"):
             details.append(click.style(f"job {str(data['job_id'])[:8]}", dim=True))
-        return f"{time}  {mark} {event:<18} " + "  ".join(
+        return f"{time}  {mark} {event:<19} " + "  ".join(
             str(item) for item in details if item is not None
         )
 

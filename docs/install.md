@@ -33,7 +33,8 @@ Background services need an installed package, not `uvx`.
 
 ### Install the Supabase CLI (optional)
 
-`oshepherd share` can use the Supabase CLI instead of a pasted token. oshepherd
+`oshepherd share` can use the Supabase CLI instead of a pasted token; see
+[how setup works with Supabase CLI 3](supabase-cli.md). oshepherd
 runs the `supabase` command it finds on your `PATH`. A CLI installed inside a
 project with `npm`, `pnpm` or `npx` is not on your `PATH`, so oshepherd does not
 find it. Install it as a global command instead:

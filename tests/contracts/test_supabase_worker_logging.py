@@ -354,6 +354,8 @@ def test_console_formatter_summarizes_events_and_passes_plain_text():
     assert "w" * 36 not in text and "a" * 36 not in text
     failed = line(json.dumps({**event, "event": "attempt_failed"}), logging.WARNING)
     assert "✗ attempt failed" in failed
+    longest = line(json.dumps({**event, "event": "attempt_unconfirmed"}))
+    assert longest.index("generate") == text.index("generate")
     assert "+ job succeeded" in line(json.dumps(event), encoding="latin-1")
     warning = line("Ollama inventory unavailable", logging.WARNING)
     assert warning.endswith("  WARNING Ollama inventory unavailable")

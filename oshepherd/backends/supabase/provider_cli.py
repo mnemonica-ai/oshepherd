@@ -20,6 +20,7 @@ from .provisioning import (
     execute_creation,
     organizations,
     plan_creation,
+    valid_name,
     wait_project,
 )
 from .releases import OperatorError
@@ -27,7 +28,16 @@ from .terminal import symbols
 
 
 def _label(value):
-    return "".join(char for char in str(value) if char.isprintable())[:160]
+    return symbols("".join(char for char in str(value) if char.isprintable())[:160])
+
+
+def _name(value):
+    if not valid_name(value):
+        raise click.BadParameter(
+            "use only English letters, numbers, spaces and hyphens, starting with "
+            "a letter or number (220 characters at most)."
+        )
+    return value
 
 
 def _token(value):
@@ -116,7 +126,9 @@ async def _create_project(provider, directory):
             if choice:
                 organization = choices[choice - 1]
             else:
-                name = click.prompt("New organization name", default="oshepherd")
+                name = click.prompt(
+                    "New organization name", default="oshepherd", value_proc=_name
+                )
                 organization_plan = await plan_creation(
                     provider, directory, "organization", name
                 )
@@ -140,7 +152,9 @@ async def _create_project(provider, directory):
         for index, region in enumerate(regions, 1):
             click.echo(f"{index}. {_label(region['name'])} ({region['code']})")
         choice = click.prompt("Region number", type=click.IntRange(1, len(regions)))
-        name = click.prompt("New project name", default="oshepherd")
+        name = click.prompt(
+            "New project name", default="oshepherd", value_proc=_name
+        )
         project_plan = await plan_creation(
             provider,
             directory,
