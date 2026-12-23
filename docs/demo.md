@@ -60,7 +60,7 @@ When both machines have a model with the same name, either one can serve it.
 ### 1. Install oshepherd on both machines
 
 ```sh
-uv tool install --python 3.12 'oshepherd[supabase]==0.0.25'
+uv tool install --python 3.12 'oshepherd[supabase]==0.0.26rc2'
 oshepherd --version
 ollama pull inkling-2-mini   # on A, listed as inkling-2-mini:latest
 ollama pull gemma:2b         # on B
@@ -76,8 +76,7 @@ run CLI commands; the last two need `0.0.26rc1`, see
 **Create a new Supabase project**.
 
 ```sh
-oshepherd share --state-dir .oshepherd/cloud/first-run \
-  --ollama-url http://127.0.0.1:11434
+oshepherd share --state-dir .oshepherd/cloud/first-run
 ```
 
 Leave this terminal running, since it is A's worker. To send a test request, see
