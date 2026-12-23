@@ -49,6 +49,10 @@ defaults:
     values:
       nav_order: 2.5
   - scope:
+      path: docs/supabase-cli.md
+    values:
+      nav_order: 2.7
+  - scope:
       path: docs/install.md
     values:
       nav_order: 3
