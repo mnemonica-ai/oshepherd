@@ -95,11 +95,10 @@ ownership. Before requesting publication:
   not itself create an approval gate.
 - Configure the PyPI project Trusted Publisher for this repository, workflow
   filename `candidate-release.yaml`, and environment `pypi`.
-- The legacy `bump-and-release.yaml` version-rewriting workflow is now manual-only.
-  Do not run it over a reviewed candidate version: its GitHub release `prerelease`
-  label does not itself guarantee a PEP 440 prerelease package version. Ordinary
-  main pushes no longer trigger that rewrite. The new publish gate rejects stable
-  versions.
+- The legacy `bump-and-release.yaml` version-rewriting workflow was removed on
+  December 23, 2026. Versions are bumped in a reviewed branch. The publish gate
+  rejects stable versions, so publish those manually until an automated release
+  workflow exists.
 - Run the default verification workflow on the exact reviewed candidate commit,
   inspect its evidence, and separately authorize a publication run.
 - After publication, validate the pinned `uvx --from 'oshepherd[supabase]==VERSION'
