@@ -1,12 +1,8 @@
-# Candidate distribution and explicit experimental publication
+# Distribution verification and manual release
 
-Updated October 31, 2026. This is packaging infrastructure, not evidence that a
+Updated December 23, 2026. This is packaging infrastructure, not evidence that a
 published package or hosted profile is qualified. The Edge profile remains
 `qualified: false`; strict disconnect cancellation is still an open gate.
-
-Public publication is deferred from the current local-first milestone. The
-publication sections below describe existing infrastructure, not an instruction
-to publish. Local builds and installed-wheel verification remain in scope.
 
 ## Local artifact verification
 
@@ -51,66 +47,27 @@ uv run --locked python -m scripts.verify_candidate \
 ```
 
 A changed source commit, source manifest or distribution hash fails the comparison.
-Local candidate verification also permits stable/local version labels, but the
-publication gate requires a non-local prerelease or development version. The
-current unpublished candidate is `0.0.25a1`; the published `0.0.24` does not contain
-this onboarding workflow. Add `--require-prerelease` to enforce the experimental
-publication gate without changing any files.
+Verification accepts stable, prerelease and local version labels. Add
+`--require-prerelease` to reject anything but a non-local prerelease or
+development version.
 
-## Manual workflow
+## Manual release
 
-[experimental candidate package](../../../../.github/workflows/candidate-release.yaml)
-is triggered only by `workflow_dispatch`. Its `publish` input defaults to false.
-The default run executes offline contracts, builds and verifies artifacts, then
-uploads the exact wheel, sdist and verification report as one workflow artifact.
-It does not push commits, change versions or publish packages.
+The GitHub release workflows, `bump-and-release.yaml` and
+`candidate-release.yaml`, were removed on December 23, 2026. Until an automated
+release workflow is defined, a maintainer releases from their own machine:
 
-With `publish: true`, the build job additionally requires a PEP 440 prerelease or
-development version, such as a separately reviewed `0.0.25a1`. Then:
-
-1. A `reverify` job with no publishing permission checks out the same source
-   commit, downloads that run's verified artifact and revalidates exact artifact
-   hashes, source/manifest identity, prerelease version and installed CLI commands.
-2. The `publish` job waits for the repository's `pypi` environment protection rules.
-3. It downloads the same artifact and checks its hashes against the report. It
-   does not check out or run project or dependency code, because any such step
-   could request the job's OIDC token.
-4. It publishes only those two verified distribution files through
-   `uv publish --trusted-publishing always`.
-
-There is no automatic version bump or static PyPI token. The workflow does not
-change release qualification flags or suppress strict runtime tests. Publishing an
-experimental prerelease is a separate, explicit release decision.
-
-## External prerequisites and remaining acceptance
-
-The workflow file alone cannot configure GitHub environment protection or PyPI
-ownership. Before requesting publication:
-
-- Review an unused prerelease version in `pyproject.toml` and `setup.py`, update the
-  lock/export files as needed, and regenerate the release manifest after final
+- Bump the version in a reviewed branch: `pyproject.toml`, `setup.py`,
+  `_config.yml` and `uv.lock`. Regenerate the release manifest after the final
   source changes. Do not reuse an already published version.
-- Configure the GitHub `pypi` environment with required reviewers and an explicit
-  allowed branch/tag policy. Without those settings, naming an environment does
-  not itself create an approval gate.
-- Configure the PyPI project Trusted Publisher for this repository, workflow
-  filename `candidate-release.yaml`, and environment `pypi`.
-- The legacy `bump-and-release.yaml` version-rewriting workflow is now manual-only.
-  Do not run it over a reviewed candidate version: its GitHub release `prerelease`
-  label does not itself guarantee a PEP 440 prerelease package version. Ordinary
-  main pushes no longer trigger that rewrite. The new publish gate rejects stable
-  versions.
-- Run the default verification workflow on the exact reviewed candidate commit,
-  inspect its evidence, and separately authorize a publication run.
+- From the merged commit, build and verify the distributions with the
+  `verify_candidate` command above, using a new output directory.
+- Publish only those two verified files, naming them explicitly:
+  `uv publish OUTPUT_DIR/*.whl OUTPUT_DIR/*.tar.gz`.
 - After publication, validate the pinned `uvx --from 'oshepherd[supabase]==VERSION'
   oshepherd share` and `join` journeys from clean machines, including the selected
   cloud targets and one-time invitations. Never claim this acceptance based on
   `--help` alone.
-
-No remote publication, environment setup or trusted-publisher registration was
-performed while implementing this infrastructure. The local package version was
-advanced to the explicitly reviewed experimental candidate `0.0.25a1`. Distribution remains
-pending those external release steps and actual published-artifact acceptance.
 
 ## October 31 verification evidence
 
@@ -126,24 +83,14 @@ tests pass. The final repository suite and live lifecycle results belong in the
 The pinned CI uv 0.9.18 successfully read lockfile revision 5 and generated matching
 full/runtime exports with `--locked --offline`; the existing CI pin is retained.
 
-The current candidate is r3, which supersedes earlier evidence after service fixes:
+The October 31 candidate was r3, which supersedes earlier evidence after service fixes:
 wheel SHA256 `f62659a957c4bc987867f630e780ed8b5f69770929df27e246fc273bd9ef45dc`,
 sdist SHA256 `0bdb12c14cf60c678bb875d1983224b6c6190fce5aad9623aacaa66d4939576d`,
 manifest SHA256 `5f61f66a0c7057f6cbdd1ef4c0729f7f22fb9ea22616c5ca375d0ec7a3161339`.
 The Edge profile stays `qualified: false`. The artifacts are in
 `.oshepherd/local/candidate-20261031-r3/`.
 
-The separated `reverify`/`publish` jobs parse as valid workflow YAML, but they have
-never run on GitHub. A first run is part of the external prerequisites above.
-
 ## Sources
 
 The build and publish behavior follows the official
-[uv package guide](https://docs.astral.sh/uv/guides/package/) and
-[uv GitHub Actions guide](https://docs.astral.sh/uv/guides/integration/github/).
-Trusted Publisher registration and environment binding are documented by
-[PyPI](https://docs.pypi.org/trusted-publishers/adding-a-publisher/).
-The workflow pins official action commits verified from the repositories for
-[checkout v4.2.2](https://github.com/actions/checkout/releases/tag/v4.2.2),
-[upload-artifact v4.6.2](https://github.com/actions/upload-artifact/releases/tag/v4.6.2)
-and [download-artifact v4.3.0](https://github.com/actions/download-artifact/releases/tag/v4.3.0).
+[uv package guide](https://docs.astral.sh/uv/guides/package/).

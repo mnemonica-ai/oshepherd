@@ -34,6 +34,8 @@ your machines; prompts, jobs and results pass through Supabase.
   </a>
   <br>
   <b><a href="https://mnemonica-ai.github.io/oshepherd/docs/demo.html">Watch the demo</a></b>: Thinking Machines Inkling and Google Gemma on two Ollama workers behind one Supabase gateway
+  <br>
+  <b><a href="https://mnemonica-ai.github.io/oshepherd/docs/supabase-cli.html">Set up with Supabase CLI 3</a></b>: sign in with <code>supabase login</code>; oshepherd never sees your account token
 </p>
 
 **Choose a walkthrough:**
@@ -51,8 +53,8 @@ to give a script its own credentials, or the [operations guide](docs/setup-supab
 to run in the background, restart or disable an installation. To remove it, or
 to start from scratch, see [uninstall](docs/uninstall.md).
 
-Supabase support is experimental and published in `0.0.25`:
-`uv tool install --python 3.12 'oshepherd[supabase]==0.0.25'`. See the
+Supabase support is experimental and published in `0.0.26`:
+`uv tool install --python 3.12 'oshepherd[supabase]==0.0.26'`. See the
 [documentation index](docs/README.md) for installation, operations, database
 references and development guides, and the [progress ledger](docs/plans/supabase/progress.md)
 for validation status.

@@ -14,7 +14,7 @@ running on the operator machine for inference and stored-result cleanup. These
 commands run from that checkout and use `.oshepherd/cloud/first-run`, the state
 directory created by that guide.
 
-Use the checkout or the [installed `0.0.25` release](install.md#install-with-supabase-support).
+Use the checkout or the [installed `0.0.26` release](install.md#install-with-supabase-support).
 Confirm the commands are available:
 
 ```sh

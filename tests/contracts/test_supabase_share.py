@@ -517,9 +517,10 @@ def test_cli_preserves_actionable_ollama_discovery_error(tmp_path, monkeypatch):
     assert "personal access token" not in result.output
 
 
+@pytest.mark.parametrize("charset,mark", [("utf-8", "✓"), ("latin-1", "+")])
 @pytest.mark.parametrize("profile", ["edge_free"])
 def test_guided_cli_passes_management_database_and_selected_gateway(
-    tmp_path, monkeypatch, profile
+    tmp_path, monkeypatch, profile, charset, mark
 ):
     from oshepherd.backends.supabase import onboarding, operator as operator_module
     from oshepherd.backends.supabase import (
@@ -576,6 +577,14 @@ def test_guided_cli_passes_management_database_and_selected_gateway(
         assert kwargs["owner_subject"] == owner
         assert kwargs["check"] is True
         await kwargs["deploy"]()
+        for event in (
+            "cloud_ready",
+            "worker_connected",
+            "maintenance_ready",
+            "inference_verified",
+            "sharing_foreground",
+        ):
+            kwargs["on_event"](event)
         return {"inference_verified": True}
 
     monkeypatch.setattr(onboarding, "discover_ollama", discover)
@@ -584,7 +593,7 @@ def test_guided_cli_passes_management_database_and_selected_gateway(
     monkeypatch.setattr(operator_module, "Operator", Operator)
     monkeypatch.setattr(sharing, "run_share", run)
     monkeypatch.setattr(share_cli, "deploy_selected", deploy)
-    result = CliRunner().invoke(
+    result = CliRunner(charset=charset).invoke(
         share,
         [
             "--state-dir",
@@ -596,4 +605,8 @@ def test_guided_cli_passes_management_database_and_selected_gateway(
     )
     assert result.exit_code == 0, result.output
     assert events == ["database", "deploy", "database_closed", "operator_closed"]
+    assert result.output.index("Note: if a client") < result.output.index("Cloud ready")
+    assert f"{mark} Cloud ready" in result.output
+    assert f"{mark} Inference verified." in result.output
+    assert "Sharing in the foreground." in result.output
     assert "private-pat" not in result.output

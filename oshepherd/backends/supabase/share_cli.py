@@ -172,6 +172,7 @@ def share(
     from .private_files import read_private_json
     from .releases import OperatorError
     from .sharing import gateway_url, run_share
+    from .terminal import symbols
 
     async def execute():
         discovery = await discover_ollama(ollama_url, model=model, completion=True)
@@ -208,19 +209,30 @@ def share(
         database = None
 
         def progress(event):
+            if event == "sharing_foreground":
+                click.secho(
+                    symbols("\n● Sharing in the foreground."), fg="cyan", bold=True
+                )
+                click.secho(
+                    "  Keep this terminal open; Ctrl+C stops the worker and cleanup.",
+                    dim=True,
+                )
+                return
             messages = {
                 "cloud_ready": "Cloud ready: schema and authenticated gateway verified.",
                 "worker_connected": "Worker connected; local models registered.",
                 "maintenance_ready": "Storage cleanup active; first cycle completed.",
                 "inference_verified": (
-                    "Inference verified. Endpoint: "
-                    + gateway_url(config)
-                    + "\nPrivate client configuration: "
+                    "Inference verified.\n    Endpoint  "
+                    + click.style(gateway_url(config), bold=True)
+                    + "\n    Client    "
                     + str(state_dir / "client.json")
+                    + click.style("  (private)", dim=True)
                 ),
-                "sharing_foreground": "Sharing in the foreground. Keep this terminal open; Ctrl+C stops the worker and cleanup.",
             }
-            click.echo(messages[event])
+            click.echo(
+                click.style(symbols("✓ "), fg="green", bold=True) + messages[event]
+            )
 
         try:
             state = (
@@ -239,9 +251,10 @@ def share(
                 from .supabase_cli import database as management_database
 
                 database = management_database(config, read_private_json(path))
-            click.echo(
+            click.secho(
                 "Note: if a client disconnects mid-response, this worker still "
-                "finishes that job."
+                "finishes that job.",
+                dim=True,
             )
             result = await run_share(
                 operator,

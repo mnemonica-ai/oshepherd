@@ -137,9 +137,8 @@ Management SQL reuses the transactional migration engine without a database URL
 or external `psql`. Dedicated user services support foreground-verified
 share and joined-worker state on macOS/Linux.
 
-The [distribution workflow](experiments/distribution.md) builds and verifies
-candidate artifacts and gates explicit experimental publication on prerelease
-versions, exact hashes and the protected PyPI environment. `0.1.0rc1`–`rc3`
+The [distribution guide](experiments/distribution.md) covers building and
+verifying the package locally before a manual release. `0.1.0rc1`–`rc3`
 were published to PyPI as release candidates, and `0.0.25` (December 6, 2026)
 is the first stable release with Supabase support. Service-manager operation has local evidence on macOS and containerized
 Linux systemd. Fresh hosted creation and clean-machine published-package acceptance

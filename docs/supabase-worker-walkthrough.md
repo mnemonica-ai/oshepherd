@@ -112,12 +112,14 @@ new worker's inference path.
 ## Watch worker logs
 
 Workers now log registration, job claims, execution starts and outcomes to the
-terminal automatically. Each job event includes worker, job and attempt IDs, the
-operation and model. Outcome events also include elapsed milliseconds and, when
-applicable, a classified error code. Prompts, generated content, credentials and
+terminal automatically. An interactive terminal shows one short line per event,
+with the operation, model, elapsed seconds, any classified error code and the
+first eight characters of the job ID. The log file, and output that is piped or
+redirected, has the full JSON event: worker, job and attempt IDs, the operation
+and model, plus elapsed milliseconds and any error code for outcomes. Prompts, generated content, credentials and
 raw exception messages are excluded; idle polling does not produce an event.
 
-The same messages are saved beside the worker session file, replacing `.json`
+The full events are saved beside the worker session file, replacing `.json`
 with `.log` (or appending `.log` for other session filenames). Startup prints the
 log path. For the examples in this guide:
 

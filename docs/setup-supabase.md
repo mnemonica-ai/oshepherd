@@ -5,7 +5,7 @@ For a complete first-run example, follow the
 covers hosted setup, additional workers, services and disablement. For Docker
 containers on your machine, use the [local walkthrough](supabase-walkthrough.md).
 
-> **Experimental.** This needs oshepherd `0.0.25` or later.
+> **Experimental.** This needs oshepherd `0.0.26` or later.
 > Closing a streaming client does not yet reliably cancel the inference behind it,
 > so a cancelled request can keep a worker busy until it finishes.
 
@@ -23,13 +23,12 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
 ## What you need
 
 - macOS or Linux.
-- oshepherd `0.0.25` installed with `[supabase]`. See
+- oshepherd `0.0.26` installed with `[supabase]`. See
   [Install with Supabase support](install.md#install-with-supabase-support).
 - [Ollama](https://ollama.com/download) running, with at least one model pulled.
   oshepherd never downloads models.
 - A [Supabase](https://supabase.com) account, and one of three
-  ways to let oshepherd manage it (`0.0.25` offers only the first; the other two
-  need `0.0.26rc1` or this checkout):
+  ways to let oshepherd manage it:
   1. **Paste a personal access token.** Create one under **Account → Access
      Tokens** ([supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens))
      and paste it at the hidden prompt. oshepherd keeps a private copy in its
@@ -44,7 +43,8 @@ Ollama client ──HTTPS──> Supabase Edge Function ──> Supabase databas
      [Install the CLI as a global command](install.md#install-the-supabase-cli-optional),
      not through `pnpm` or `npx`, and run `supabase login` once. oshepherd runs
      `supabase` commands and never sees a token, so access stays under the
-     CLI's own login and controls.
+     CLI's own login and controls. See
+     [Supabase CLI 3](supabase-cli.md) for the steps and the commands it runs.
 
   Modes 2 and 3 save only the choice, so `supabase logout` also ends
   oshepherd's access. A finished installation restarts without any of them, so
@@ -100,8 +100,9 @@ The command walks you through setup:
    shows your endpoint and the path of a private client file:
 
    ```text
-   Inference verified. Endpoint: https://<project-ref>.supabase.co/functions/v1/ollama
-   Private client configuration: ~/.local/state/oshepherd/share/client.json
+   ✓ Inference verified.
+       Endpoint  https://<project-ref>.supabase.co/functions/v1/ollama
+       Client    ~/.local/state/oshepherd/share/client.json  (private)
    ```
 
 6. **Leave the terminal open.** This process is the worker, and it also cleans up

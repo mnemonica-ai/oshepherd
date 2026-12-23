@@ -156,7 +156,8 @@ uv run --locked python -m scripts.supabase_local_acceptance \
 
 Reruns on November 15 and on `0.0.25` (December 12) hit the Edge runtime CPU
 limit on the joined server (503 or 546 `WORKER_LIMIT`); the first-worker checks
-passed and cleanup succeeded. The earlier successful runs do not qualify the full
+passed and cleanup succeeded. A December 23 run without `--decision-model` passed
+on both servers. The successful runs do not qualify the full
 resource envelope. See the [ledger](plans/supabase/progress.md#december-12-local-rerun-on-0025).
 
 Without that flag, the report's check list does not claim real System One

@@ -4,7 +4,7 @@ url: https://mnemonica-ai.github.io
 baseurl: /oshepherd
 repository: mnemonica-ai/oshepherd
 # Shown under the GitHub button; a contract test keeps it equal to pyproject.toml.
-version: 0.0.26rc2
+version: 0.0.26
 
 remote_theme: just-the-docs/just-the-docs@v0.12.0
 plugins:
@@ -48,6 +48,10 @@ defaults:
       path: docs/demo.md
     values:
       nav_order: 2.5
+  - scope:
+      path: docs/supabase-cli.md
+    values:
+      nav_order: 2.7
   - scope:
       path: docs/install.md
     values:

@@ -357,19 +357,30 @@ def wire_wizard(
     return command
 
 
+@pytest.mark.parametrize("charset", ["utf-8", "latin-1"])
 @pytest.mark.parametrize("profile", ["edge_free"])
 def test_new_organization_project_wizard_needs_no_psql_or_database_input(
-    monkeypatch, tmp_path, profile
+    monkeypatch, tmp_path, profile, charset
 ):
     cloud = Cloud(tmp_path)
     gateway = None
     command = wire_wizard(
         monkeypatch, cloud, tmp_path, profile=profile, gateway_url=gateway
     )
-    result = CliRunner().invoke(
+    result = CliRunner(charset=charset).invoke(
         command, input="private-token\n0\n0\nmy-org\ny\n1\nmy-project\ny\ny\n"
     )
     assert result.exit_code == 0, repr(result.exception)
+    for text in (
+        "Create/resume this organization.",
+        "? Authorize this organization creation",
+        "Create/resume this project.",
+        "? Authorize this project creation",
+        "Waiting for the selected Supabase project",
+        "? Authorize setup on this selected project",
+    ):
+        assert text in result.output
+    assert "\x1b" not in result.output
     assert [kind for kind, _ in cloud.posts] == ["organization", "project"]
     configuration = OperatorConfig.load(tmp_path / "connection.json")
     assert configuration.database_url is None
@@ -379,6 +390,25 @@ def test_new_organization_project_wizard_needs_no_psql_or_database_input(
     assert "Postgres connection" not in result.output
     assert cloud.posts[1][1]["db_pass"] not in result.output
     assert not (tmp_path / "supabase-setup-token.json").exists()
+
+
+@pytest.mark.parametrize("charset,shown", [("utf-8", "日本"), ("latin-1", "??")])
+def test_wizard_asks_again_for_bad_names_and_lists_any_existing_name(
+    monkeypatch, tmp_path, charset, shown
+):
+    cloud = Cloud(tmp_path)
+    cloud.orgs[0]["name"] = "日本"
+    command = wire_wizard(monkeypatch, cloud, tmp_path)
+    result = CliRunner(charset=charset).invoke(
+        command,
+        input="private-token\n0\n0\nmy_org\nmy-org\ny\n1\n-bad\nmy-project\ny\ny\n",
+    )
+    assert result.exit_code == 0, repr(result.exception)
+    assert f"1. {shown} (selected-org)" in result.output
+    assert result.output.count("Error: use only English letters") == 2
+    names = [payload["name"] for _, payload in cloud.posts]
+    assert names[0].startswith("my-org-os-")
+    assert names[1].startswith("my-project-os-")
 
 
 def test_declined_project_creation_preserves_intent_without_dispatch(

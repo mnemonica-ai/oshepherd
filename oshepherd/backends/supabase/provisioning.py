@@ -17,6 +17,12 @@ from .private_files import read_private_json, write_private_json
 from .releases import OperatorError
 
 
+def valid_name(name):
+    return isinstance(name, str) and bool(
+        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 -]{0,219}", name)
+    )
+
+
 async def organizations(provider):
     values = await provider.request("GET", "/v1/organizations")
     if not isinstance(values, list) or len(values) > 1000:
@@ -111,9 +117,7 @@ async def plan_creation(
     organization=None,
     region=None,
 ):
-    if not isinstance(name, str) or not re.fullmatch(
-        r"[A-Za-z0-9][A-Za-z0-9 -]{0,219}", name
-    ):
+    if not valid_name(name):
         raise OperatorError("invalid_resource_name")
     with installation_lock(directory) as directory:
         previous = creation_record(directory, kind)

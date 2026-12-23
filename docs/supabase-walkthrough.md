@@ -12,7 +12,7 @@ container-image and model downloads need internet access.
 For a hosted installation, use the separate
 [Supabase Cloud walkthrough](supabase-cloud-walkthrough.md).
 
-This guide uses `0.0.25`. The checkout is enough
+This guide uses `0.0.26`. The checkout is enough
 for local testing. See [installation](install.md#install-with-supabase-support)
 to install it from PyPI.
 

@@ -1,6 +1,6 @@
 # Supabase progress ledger
 
-Updated December 21, 2026. This ledger summarizes the retained Supabase
+Updated December 23, 2026. This ledger summarizes the retained Supabase
 evidence. Supabase is the primary documented broker and shipped in `0.0.25` on
 PyPI; Redis remains available with its existing CLI defaults. The Edge profile is
 not production-qualified (`qualified: false`).
@@ -11,13 +11,23 @@ not production-qualified (`qualified: false`).
 | --- | --- | --- |
 | Broker | Postgres jobs, leases/generations, bounded output, Auth worker identities, private Storage results and cleanup | Wider cost/resource qualification |
 | Gateway | Edge routes for the existing Redis endpoint set; optional persistent FastAPI with Supabase | Reliable reader-disconnect cancellation through Edge |
-| Local setup | Fresh Docker stack, CLI configure/install/create-owner, repeat installation and real SDK inference | Joined-worker stage fails on the Edge CPU limit |
+| Local setup | Fresh Docker stack, CLI configure/install/create-owner, repeat installation and real SDK inference | Joined-worker stage passed December 23 without System One; rerun with it |
 | Worker onboarding | `share`, private `invite`, `join`, session refresh/restart, every installed model shared and routed by name; user-reported hosted two-machine use | Hosted lifecycle matrix |
 | Client onboarding | Named application keys, private export, local registry, independent revocation; user-reported remote-client success | Broader hosted lifecycle qualification |
 | Hosted setup | Organization/project create/select, Management SQL, owned Edge deployment and recovery; authorization by pasted token, the CLI's saved token or Supabase CLI commands | Resume, rotation, revocation and upgrade on a fresh hosted project |
 | Operations | Doctor, migrations, rotation, worker revocation, disablement, maintenance, user services, console/private rotating worker logs | Full hosted upgrade/resource matrix |
 | Packaging | Hash-verified wheel assets; `0.1.0rc1`–`rc3` candidates and `0.0.25` on PyPI | — |
 | Browser installer | Local OAuth/control service and fault tests | Hosted OAuth/callback/installer acceptance |
+
+## December 23 local rerun for 0.0.26
+
+`share` and the worker console now print short readable lines on a terminal; the
+log file and redirected output keep the JSON events. The disposable acceptance
+workflow passed with Supabase CLI 3.6.0, `llama3.2:3b` and `embeddinggemma`,
+without a System One model: first worker, joined worker, joined-worker restart
+and a resumed `share`. The joined worker did not hit the Edge CPU limit seen on
+December 12. The new wizard output has only been tested against a simulated
+Management API, not a hosted project.
 
 ## December 19 hosted rerun on 0.0.26rc1
 
@@ -308,6 +318,7 @@ Counts are snapshots of their respective source revisions, not cumulative totals
 | December 12 real-model fresh-stack rerun | First worker 13/13 with System One; joined worker 546 on the Edge CPU limit; cleanup passed |
 | December 12 Supabase authorization modes | 589 offline Python tests pass |
 | December 21 batched stream writes | 661 contract and local Supabase integration tests pass with `llama3.2:3b`, including B1, B3 and byte-exact batched output through Edge and FastAPI. Two fail the same way without the change: the known strict Edge disconnect test and a Supabase CLI version check |
+| December 23 readable terminal output | 588 offline Python tests pass; local integration with CLI 3.6.0 has the known strict Edge disconnect failure and one timeout under parallel load that passed on rerun; fresh-stack acceptance passed |
 
 ## Open qualification gates
 

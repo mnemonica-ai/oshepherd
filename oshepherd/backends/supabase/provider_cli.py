@@ -20,13 +20,24 @@ from .provisioning import (
     execute_creation,
     organizations,
     plan_creation,
+    valid_name,
     wait_project,
 )
 from .releases import OperatorError
+from .terminal import symbols
 
 
 def _label(value):
-    return "".join(char for char in str(value) if char.isprintable())[:160]
+    return symbols("".join(char for char in str(value) if char.isprintable())[:160])
+
+
+def _name(value):
+    if not valid_name(value):
+        raise click.BadParameter(
+            "use only English letters, numbers, spaces and hyphens, starting with "
+            "a letter or number (220 characters at most)."
+        )
+    return value
 
 
 def _token(value):
@@ -115,33 +126,35 @@ async def _create_project(provider, directory):
             if choice:
                 organization = choices[choice - 1]
             else:
-                name = click.prompt("New organization name", default="oshepherd")
+                name = click.prompt(
+                    "New organization name", default="oshepherd", value_proc=_name
+                )
                 organization_plan = await plan_creation(
                     provider, directory, "organization", name
                 )
         if organization_plan is not None:
-            click.echo(
-                "Create/resume organization: " + _label(organization_plan["name"])
+            _field(
+                "Organization",
+                _label(organization_plan["name"]),
+                "Create/resume this organization.",
             )
             click.confirm(
-                "Authorize this organization creation",
+                "? Authorize this organization creation",
                 default=False,
                 abort=True,
             )
             _remember_token(directory, provider)
             organization = await execute_creation(provider, directory, "organization")
-        click.echo(
-            "Selected organization: "
-            + _label(organization["name"])
-            + " ("
-            + organization["slug"]
-            + ")"
+        _field(
+            "Organization", f"{_label(organization['name'])} ({organization['slug']})"
         )
         regions = await available_regions(provider, organization)
         for index, region in enumerate(regions, 1):
             click.echo(f"{index}. {_label(region['name'])} ({region['code']})")
         choice = click.prompt("Region number", type=click.IntRange(1, len(regions)))
-        name = click.prompt("New project name", default="oshepherd")
+        name = click.prompt(
+            "New project name", default="oshepherd", value_proc=_name
+        )
         project_plan = await plan_creation(
             provider,
             directory,
@@ -152,29 +165,44 @@ async def _create_project(provider, directory):
         )
     else:
         organization = project_plan["organization"]
-        click.echo(
-            "Resume selected organization: "
-            + _label(organization["name"])
-            + " ("
-            + organization["slug"]
-            + ")"
+        _field(
+            "Organization",
+            f"{_label(organization['name'])} ({organization['slug']})",
+            "Resumed from the saved selection.",
         )
-    click.echo(
-        f"Create/resume project {_label(project_plan['name'])}, region {project_plan['region']}. "
-        "The unique suffix lets retries find this exact operation; the database password "
-        "is generated and saved privately. Provider project limits may prevent creation."
+    _field(
+        "Project",
+        f"{_label(project_plan['name'])} · {project_plan['region']}",
+        "Create/resume this project. The unique suffix lets retries find this exact "
+        "operation; the database password is generated and saved privately. "
+        "Provider project limits may prevent creation.",
     )
     click.confirm(
-        "Authorize this project creation",
+        "? Authorize this project creation",
         default=False,
         abort=True,
     )
     _remember_token(directory, provider)
     project = await execute_creation(provider, directory, "project")
-    click.echo(
-        "Waiting for the selected Supabase project to become healthy (up to five minutes)."
+    click.secho(
+        symbols(
+            "… Waiting for the selected Supabase project to become healthy "
+            "(up to five minutes)."
+        ),
+        dim=True,
     )
     return await wait_project(provider, project["id"], organization["id"])
+
+
+def _field(label, value, detail=None):
+    click.echo(click.style(f"{label:<14}", bold=True) + symbols(value))
+    if detail:
+        click.secho(
+            click.wrap_text(
+                detail, initial_indent=" " * 14, subsequent_indent=" " * 14
+            ),
+            dim=True,
+        )
 
 
 async def guided_existing_setup(directory, *, profile="edge_free", gateway_url=None):
@@ -268,11 +296,13 @@ async def guided_existing_setup(directory, *, profile="edge_free", gateway_url=N
             else:
                 project = await _create_project(provider, directory)
         organization_id = project["organization_id"]
-        click.echo(
-            f"Target: organization {_label(organization_id)}, project {project['id']}, "
-            f"region {_label(project['region'])}; profile {profile}.\n"
-            "Setup adds an Oshepherd Auth owner, schemas, private Storage, schedules, "
-            "gateway and secrets. It preserves unrelated resources and rejects collisions."
+        click.echo()
+        _field(
+            "Setup target",
+            f"project {project['id']} · {_label(project['region'])} · {profile}",
+            f"Organization {_label(organization_id)}. Adds an Oshepherd Auth owner, "
+            "schemas, private Storage, schedules, gateway and secrets; preserves "
+            "unrelated resources and rejects collisions.",
         )
         selected_organizations = [
             item
@@ -282,7 +312,7 @@ async def guided_existing_setup(directory, *, profile="edge_free", gateway_url=N
         if len(selected_organizations) != 1:
             raise OperatorError("provider_target_mismatch")
         click.confirm(
-            "Authorize setup on this selected project", default=False, abort=True
+            "? Authorize setup on this selected project", default=False, abort=True
         )
         config = await prepare_existing_project(
             provider,
