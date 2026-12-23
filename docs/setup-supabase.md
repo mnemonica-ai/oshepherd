@@ -100,8 +100,9 @@ The command walks you through setup:
    shows your endpoint and the path of a private client file:
 
    ```text
-   Inference verified. Endpoint: https://<project-ref>.supabase.co/functions/v1/ollama
-   Private client configuration: ~/.local/state/oshepherd/share/client.json
+   ✓ Inference verified.
+       Endpoint  https://<project-ref>.supabase.co/functions/v1/ollama
+       Client    ~/.local/state/oshepherd/share/client.json  (private)
    ```
 
 6. **Leave the terminal open.** This process is the worker, and it also cleans up

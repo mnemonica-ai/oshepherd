@@ -357,19 +357,30 @@ def wire_wizard(
     return command
 
 
+@pytest.mark.parametrize("charset", ["utf-8", "latin-1"])
 @pytest.mark.parametrize("profile", ["edge_free"])
 def test_new_organization_project_wizard_needs_no_psql_or_database_input(
-    monkeypatch, tmp_path, profile
+    monkeypatch, tmp_path, profile, charset
 ):
     cloud = Cloud(tmp_path)
     gateway = None
     command = wire_wizard(
         monkeypatch, cloud, tmp_path, profile=profile, gateway_url=gateway
     )
-    result = CliRunner().invoke(
+    result = CliRunner(charset=charset).invoke(
         command, input="private-token\n0\n0\nmy-org\ny\n1\nmy-project\ny\ny\n"
     )
     assert result.exit_code == 0, repr(result.exception)
+    for text in (
+        "Create/resume this organization.",
+        "? Authorize this organization creation",
+        "Create/resume this project.",
+        "? Authorize this project creation",
+        "Waiting for the selected Supabase project",
+        "? Authorize setup on this selected project",
+    ):
+        assert text in result.output
+    assert "\x1b" not in result.output
     assert [kind for kind, _ in cloud.posts] == ["organization", "project"]
     configuration = OperatorConfig.load(tmp_path / "connection.json")
     assert configuration.database_url is None

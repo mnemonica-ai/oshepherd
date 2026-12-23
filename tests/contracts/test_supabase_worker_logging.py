@@ -5,10 +5,12 @@ from datetime import datetime, timedelta, timezone
 import json
 import logging
 import os
+import sys
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from uuid import uuid4
 
+import click
 import ollama
 import pytest
 
@@ -273,6 +275,20 @@ def test_unsafe_existing_log_is_not_written(tmp_path, kind):
     assert path.read_text() == "untouched"
 
 
+def test_terminal_gets_short_lines_while_the_file_keeps_json(
+    tmp_path, monkeypatch, capsys
+):
+    message = json.dumps({"event": "worker_registered", "capacity": 1})
+    for terminal in (True, False):
+        monkeypatch.setattr(sys.stdout, "isatty", lambda: terminal)
+        with worker_logging(tmp_path / "worker-session.json") as path:
+            logging.getLogger(LOGGER_NAME).info(message)
+        output = capsys.readouterr().out
+        assert (message in output) is not terminal
+        assert ("worker registered" in output) is terminal
+    assert path.read_text().count(message) == 2
+
+
 def test_startup_enables_logging_for_all_worker_entrypoints(
     tmp_path, monkeypatch, capsys
 ):
@@ -311,3 +327,36 @@ def test_missing_model_refreshes_inventory_then_requeues(job):
     asyncio.run(instance.execute(*job))
     # This worker stops advertising the model before the job is requeued.
     assert calls == ["inventory", ("fail_attempt", "model_unavailable", True)]
+
+
+def test_console_formatter_summarizes_events_and_passes_plain_text():
+    from oshepherd.backends.supabase.worker_logging import ConsoleFormatter
+
+    def line(message, level=logging.INFO, encoding="utf-8"):
+        record = logging.LogRecord("x", level, "", 0, message, None, None)
+        stream = SimpleNamespace(encoding=encoding)
+        return click.unstyle(ConsoleFormatter(stream).format(record))
+
+    event = {
+        "event": "job_succeeded",
+        "worker_id": "w" * 36,
+        "job_id": "1ba31f91-c618-41de",
+        "attempt_id": "a" * 36,
+        "operation": "generate",
+        "model": "llama3.2:3b",
+        "duration_ms": 23248,
+    }
+    text = line(json.dumps(event))
+    assert (
+        "✓ job succeeded" in text
+        and "generate  llama3.2:3b  23.2s  job 1ba31f91" in text
+    )
+    assert "w" * 36 not in text and "a" * 36 not in text
+    failed = line(json.dumps({**event, "event": "attempt_failed"}), logging.WARNING)
+    assert "✗ attempt failed" in failed
+    assert "+ job succeeded" in line(json.dumps(event), encoding="latin-1")
+    warning = line("Ollama inventory unavailable", logging.WARNING)
+    assert warning.endswith("  WARNING Ollama inventory unavailable")
+    assert line("Worker lifecycle log: /tmp/x.log").endswith(
+        "Worker lifecycle log: /tmp/x.log"
+    )
