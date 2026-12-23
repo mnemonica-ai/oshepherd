@@ -289,7 +289,7 @@ same text.
 ## Acceptance criteria
 
 - **T1** Without `--json`, every existing command, option, prompt and message
-  is unchanged, and `--help`/`--version` print as now. The full contract suite
+  is unchanged from `0.0.26`, and `--help`/`--version` print as now. The full contract suite
   passes without Textual installed.
 - **T2** A bare `oshepherd` opens the TUI when the extra is installed in an
   interactive terminal, and prints the help otherwise (no extra, piped, CI).
@@ -327,14 +327,15 @@ same text.
 
 - **Phase 1 is the larger part of the work.** It touches the guided wizard in
   [provider_cli.py](../../../oshepherd/backends/supabase/provider_cli.py),
-  `share` and `join`. Keeping the interactive path byte-for-byte the same is
-  what the existing tests guard.
+  `share` and `join`. The existing tests check only the main prompts and
+  messages, so add tests for the full interactive text before changing it.
 - **The `--json` output becomes a public contract** that a future app will
   depend on. The output contract above (versioned events, documented rules,
   and a compatibility test against the released schema) turns an accidental
   break into a failing build.
 - **Logs currently go to stdout.** `configure_logging` and `worker_logging`
-  both use `StreamHandler(sys.stdout)`. Under `--json` they would mix with the
+  both use `StreamHandler(sys.stdout)`. `worker_logging` prints short lines
+  when that stream is a terminal and JSON events otherwise. Under `--json` they would mix with the
   events and corrupt them. Phase 1 sends them to stderr in that mode, and the
   stdout purity test guards it.
 - **Textual releases often.** Pin it exactly and upgrade on purpose, with the

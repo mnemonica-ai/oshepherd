@@ -51,8 +51,8 @@ to give a script its own credentials, or the [operations guide](docs/setup-supab
 to run in the background, restart or disable an installation. To remove it, or
 to start from scratch, see [uninstall](docs/uninstall.md).
 
-Supabase support is experimental and published in `0.0.25`:
-`uv tool install --python 3.12 'oshepherd[supabase]==0.0.25'`. See the
+Supabase support is experimental and published in `0.0.26`:
+`uv tool install --python 3.12 'oshepherd[supabase]==0.0.26'`. See the
 [documentation index](docs/README.md) for installation, operations, database
 references and development guides, and the [progress ledger](docs/plans/supabase/progress.md)
 for validation status.

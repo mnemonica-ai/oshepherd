@@ -1,7 +1,7 @@
 # Documentation
 
 Supabase is oshepherd's primary setup path. Redis/Celery/FastAPI remains supported
-with its existing CLI defaults. Supabase support is published in `0.0.25`;
+with its existing CLI defaults. Supabase support is published in `0.0.26`;
 see [installation](install.md).
 
 ## Start and use an installation

@@ -60,7 +60,7 @@ When both machines have a model with the same name, either one can serve it.
 ### 1. Install oshepherd on both machines
 
 ```sh
-uv tool install --python 3.12 'oshepherd[supabase]==0.0.26rc2'
+uv tool install --python 3.12 'oshepherd[supabase]==0.0.26'
 oshepherd --version
 ollama pull inkling-2-mini   # on A, listed as inkling-2-mini:latest
 ollama pull gemma:2b         # on B
@@ -71,8 +71,7 @@ ollama pull gemma:2b         # on B
 Run `supabase login` first, or create a Supabase personal access token. See
 [Cloud walkthrough, step 1](supabase-cloud-walkthrough.md#1-create-an-organization-and-authorize-oshepherd).
 Choose how oshepherd manages Supabase (paste a token, reuse the CLI's token, or
-run CLI commands; the last two need `0.0.26rc1`, see
-[installation](install.md#install-with-supabase-support)), then choose
+run CLI commands), then choose
 **Create a new Supabase project**.
 
 ```sh
