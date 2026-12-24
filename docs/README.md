@@ -9,6 +9,7 @@ see [installation](install.md).
 | Task | Guide |
 | --- | --- |
 | See two workers with different models behind one gateway | [Demo video and steps](demo.md) |
+| See MedGemma 2 stream through Supabase, and what `0.0.26` improves | [MedGemma 2 demo](demo-medgemma.md) |
 | Create the Supabase project with your `supabase login`, no API token | [Supabase CLI 3](supabase-cli.md) |
 | Install from PyPI, a checkout or a local wheel | [Installation](install.md) |
 | Run everything locally with Docker and inspect the database in Studio | [Local Supabase walkthrough](supabase-walkthrough.md) |

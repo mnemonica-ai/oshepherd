@@ -3,6 +3,7 @@ title: "Supabase CLI 3: provisioning without an API token"
 description: >-
   How oshepherd uses Supabase CLI 3 to create and set up a Supabase project. You
   sign in with supabase login, and oshepherd never handles your account token.
+image: /assets/oshepherd_medgemma_terminal.jpg
 ---
 
 # Set up Supabase with Supabase CLI 3, without giving oshepherd an API token
@@ -145,8 +146,11 @@ changed by mistake.
   dashboard and select it in the wizard.
 - **Regions come from a fixed list.** The CLI has no command that lists them.
 
-## Next steps
+## Try it and tell us how it goes
 
-- [Add a second machine](supabase-worker-walkthrough.md)
-- [Give an app its own key](supabase-client-walkthrough.md)
-- [Watch the two-worker demo](demo.md)
+Run `oshepherd share` on one machine, then connect your other unused GPU and CPU
+devices to build your own personal inference network. We'd love to hear what
+worked, what didn't, and what you'd like to see next. Share your feedback, ask a
+question or report a bug in [GitHub
+issues](https://github.com/mnemonica-ai/oshepherd/issues). Every report helps.
+Thanks for giving oshepherd a try!

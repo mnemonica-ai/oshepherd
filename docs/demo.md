@@ -1,9 +1,9 @@
 ---
-title: "Demo: Thinking Machines Inkling and Google Gemma on Ollama with Supabase"
+title: "Demo: Inkling and Gemma on two Ollama workers with Supabase"
 description: >-
-  Video demo of oshepherd running Thinking Machines Lab's Inkling 2 Mini and
-  Google's Gemma 2B on two Ollama workers. A chat app sends every request to one
-  Supabase gateway.
+  Video demo: Thinking Machines Lab's Inkling 2 Mini and Google's Gemma 2B on two
+  Ollama workers, with one chat app and one Supabase gateway.
+image: /assets/oshepherd_demo.png
 ---
 
 # Demo: Thinking Machines Inkling 2 Mini and Google Gemma 2B on two Ollama workers, through one Supabase gateway
@@ -17,6 +17,9 @@ has the selected model handles the request.
 <div style="position: relative; width: 100%; max-width: calc(80vh * 1920 / 1080); max-width: calc(80svh * 1920 / 1080); margin: 0 auto; aspect-ratio: 1920 / 1080;"><iframe src="https://app.supademo.com/video/embed/cmxchc4il0it0qme23elcvnls" title="oshepherd demo: Thinking Machines Inkling 2 Mini and Google Gemma 2B on two Ollama workers with Supabase" loading="lazy" allow="autoplay; fullscreen; picture-in-picture; clipboard-write" allowfullscreen style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0;"></iframe></div>
 
 If the player does not load, [watch the video on Supademo](https://app.supademo.com/video/cmxchc4il0it0qme23elcvnls).
+
+See also our newer [MedGemma 2 demo](demo-medgemma.md), with clearer terminal
+output and faster streaming.
 
 ## What the video shows
 
@@ -144,3 +147,12 @@ curl -s "$GATEWAY/api/chat" -H "Authorization: Bearer $KEY" \
 
 To stop the demo, remove its cloud project, or start over, follow
 [uninstall](uninstall.md).
+
+## Try it and tell us how it goes
+
+This demo connects two machines, but you can keep going. Add the GPU and CPU
+devices you aren't using and build your own personal inference network. We'd
+love to hear what worked, what didn't, and what you'd like to see next. Share
+your feedback, ask a question or report a bug in [GitHub
+issues](https://github.com/mnemonica-ai/oshepherd/issues). Every report helps.
+Thanks for giving oshepherd a try!

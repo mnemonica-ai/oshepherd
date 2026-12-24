@@ -35,6 +35,8 @@ your machines; prompts, jobs and results pass through Supabase.
   <br>
   <b><a href="https://mnemonica-ai.github.io/oshepherd/docs/demo.html">Watch the demo</a></b>: Thinking Machines Inkling and Google Gemma on two Ollama workers behind one Supabase gateway
   <br>
+  <b><a href="https://mnemonica-ai.github.io/oshepherd/docs/demo-medgemma.html">Watch the MedGemma 2 demo</a></b>: Google's open health model on a personal inference network, streaming at about 70 tokens per second through Supabase
+  <br>
   <b><a href="https://mnemonica-ai.github.io/oshepherd/docs/supabase-cli.html">Set up with Supabase CLI 3</a></b>: sign in with <code>supabase login</code>; oshepherd never sees your account token
 </p>
 
